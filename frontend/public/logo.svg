@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <linearGradient id="bookGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7dd3fc;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#38bdf8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#2563eb;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="pageGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#bae6fd;stop-opacity:0.9" />
+      <stop offset="100%" style="stop-color:#60a5fa;stop-opacity:0.7" />
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer glow aura -->
+  <ellipse cx="100" cy="115" rx="62" ry="52" fill="#7dd3fc" opacity="0.15" filter="url(#softGlow)"/>
+
+  <!-- Book base / spine rectangle -->
+  <rect x="52" y="82" width="96" height="68" rx="10" fill="url(#bookGrad)" opacity="0.92" filter="url(#glow)"/>
+
+  <!-- Left page (open book left side) -->
+  <path d="M100 148 C85 148 60 140 52 118 L52 82 C52 82 72 95 100 105 Z"
+        fill="url(#pageGrad)" opacity="0.85"/>
+  <!-- Left page inner line -->
+  <line x1="100" y1="105" x2="52" y2="82" stroke="#bae6fd" stroke-width="1" opacity="0.6"/>
+
+  <!-- Right page (open book right side) -->
+  <path d="M100 148 C115 148 140 140 148 118 L148 82 C148 82 128 95 100 105 Z"
+        fill="url(#pageGrad)" opacity="0.85"/>
+  <!-- Right page inner line -->
+  <line x1="100" y1="105" x2="148" y2="82" stroke="#bae6fd" stroke-width="1" opacity="0.6"/>
+
+  <!-- Heart shape formed by open pages top -->
+  <!-- Left wing curve up -->
+  <path d="M100 72 C92 58 62 58 62 75 C62 87 75 92 100 105"
+        stroke="url(#pageGrad)" stroke-width="18" stroke-linecap="round" fill="none"
+        opacity="0.8" filter="url(#glow)"/>
+  <!-- Right wing curve up -->
+  <path d="M100 72 C108 58 138 58 138 75 C138 87 125 92 100 105"
+        stroke="url(#pageGrad)" stroke-width="18" stroke-linecap="round" fill="none"
+        opacity="0.8" filter="url(#glow)"/>
+
+  <!-- Center spine line -->
+  <line x1="100" y1="72" x2="100" y2="148" stroke="#e0f2fe" stroke-width="1.5" opacity="0.5"/>
+
+  <!-- Subtle top edge highlight -->
+  <path d="M62 75 C62 58 92 58 100 72 C108 58 138 58 138 75"
+        stroke="#e0f2fe" stroke-width="2" fill="none" opacity="0.4"/>
+</svg>

@@ -1,0 +1,1715 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="BukuBagi — Platform donasi buku akademik untuk mahasiswa Indonesia. Bagikan ilmu, bantu sesama."
+    />
+    <title>BukuBagi — Platform Donasi Buku Akademik Mahasiswa</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <style>
+      /* ── Root Tokens ── */
+      :root {
+        --primary: #2563eb;
+        --secondary: #1e40af;
+        --accent: #f59e0b;
+        --accent-light: #fef3c7;
+        --bg: #f8fafc;
+        --dark: #0f172a;
+        --text: #374151;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --card-shadow:
+          0 1px 3px rgba(0, 0, 0, 0.07), 0 8px 24px rgba(0, 0, 0, 0.06);
+        --radius: 16px;
+      }
+      * {
+        font-family: "Inter", sans-serif;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        overflow-x: hidden;
+      }
+
+      /* ── Navbar ── */
+      .navbar-bukubagi {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+        padding: 0.75rem 0;
+        transition: box-shadow 0.3s;
+      }
+      .navbar-bukubagi.scrolled {
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+      }
+      .navbar-brand-text {
+        font-family: "Poppins", sans-serif;
+        font-weight: 800;
+        font-size: 1.5rem;
+        color: var(--dark);
+        text-decoration: none;
+      }
+      .navbar-brand-text span {
+        color: var(--primary);
+      }
+      .navbar-brand-text .dot {
+        color: var(--accent);
+      }
+      .nav-link-custom {
+        color: var(--text) !important;
+        font-size: 0.88rem;
+        font-weight: 500;
+        padding: 0.4rem 0.75rem !important;
+        border-radius: 8px;
+        transition: all 0.2s;
+      }
+      .nav-link-custom:hover {
+        color: var(--primary) !important;
+        background: rgba(37, 99, 235, 0.06);
+      }
+      .nav-link-custom.active {
+        color: var(--primary) !important;
+      }
+      .btn-nav-login {
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.45rem 1.1rem;
+        border-radius: 8px;
+        border: 1.5px solid var(--border);
+        color: var(--dark);
+        background: transparent;
+        transition: all 0.2s;
+      }
+      .btn-nav-login:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+      .btn-nav-primary {
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.45rem 1.2rem;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        transition: all 0.2s;
+      }
+      .btn-nav-primary:hover {
+        background: var(--secondary);
+        color: #fff;
+        transform: translateY(-1px);
+      }
+
+      /* ── Hero ── */
+      .hero-section {
+        min-height: 92vh;
+        display: flex;
+        align-items: center;
+        background: linear-gradient(
+          135deg,
+          #eff6ff 0%,
+          #f8fafc 50%,
+          #fffbeb 100%
+        );
+        position: relative;
+        overflow: hidden;
+        padding: 6rem 0 4rem;
+      }
+      .hero-section::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            circle at 20% 50%,
+            rgba(37, 99, 235, 0.06) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            circle at 80% 20%,
+            rgba(245, 158, 11, 0.06) 0%,
+            transparent 50%
+          );
+      }
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(37, 99, 235, 0.08);
+        color: var(--primary);
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 0.35rem 0.9rem;
+        border-radius: 20px;
+        border: 1px solid rgba(37, 99, 235, 0.15);
+        margin-bottom: 1.25rem;
+      }
+      .hero-title {
+        font-family: "Poppins", sans-serif;
+        font-size: clamp(2.2rem, 5vw, 3.5rem);
+        font-weight: 800;
+        line-height: 1.15;
+        color: var(--dark);
+        margin-bottom: 1.25rem;
+      }
+      .hero-title .highlight {
+        color: var(--primary);
+        position: relative;
+      }
+      .hero-title .highlight::after {
+        content: "";
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--accent);
+        border-radius: 2px;
+      }
+      .hero-desc {
+        font-size: 1.05rem;
+        color: var(--muted);
+        line-height: 1.7;
+        max-width: 500px;
+        margin-bottom: 2rem;
+      }
+      .btn-hero-primary {
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 0.85rem 2rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.25s;
+        box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
+      }
+      .btn-hero-primary:hover {
+        background: var(--secondary);
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
+      }
+      .btn-hero-outline {
+        background: transparent;
+        color: var(--dark);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 0.85rem 2rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.25s;
+      }
+      .btn-hero-outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: rgba(37, 99, 235, 0.04);
+      }
+      .hero-trust {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+      .hero-avatars {
+        display: flex;
+      }
+      .hero-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 2.5px solid #fff;
+        margin-left: -10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: #fff;
+      }
+      .hero-avatars .hero-avatar:first-child {
+        margin-left: 0;
+      }
+      .hero-trust-text {
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .hero-trust-text strong {
+        color: var(--dark);
+      }
+
+      /* Hero Visual */
+      .hero-visual {
+        position: relative;
+        padding: 1rem;
+      }
+      .hero-card-main {
+        background: #fff;
+        border-radius: var(--radius);
+        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.12);
+        overflow: hidden;
+      }
+      .hero-card-img {
+        width: 100%;
+        height: 280px;
+        background: linear-gradient(
+          135deg,
+          #1e40af 0%,
+          #2563eb 50%,
+          #3b82f6 100%
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 5rem;
+      }
+      .hero-card-body {
+        padding: 1.25rem;
+      }
+      .hero-card-stat {
+        position: absolute;
+        background: #fff;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+      }
+      .hero-card-stat.stat-1 {
+        bottom: 2rem;
+        left: -1rem;
+      }
+      .hero-card-stat.stat-2 {
+        top: 2rem;
+        right: -1rem;
+      }
+      .hero-card-stat-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+      }
+      .hero-card-stat-val {
+        font-family: "Poppins", sans-serif;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--dark);
+        line-height: 1;
+      }
+      .hero-card-stat-lab {
+        font-size: 0.7rem;
+        color: var(--muted);
+      }
+
+      /* ── Stats Section ── */
+      .stats-section {
+        padding: 5rem 0;
+        background: #fff;
+      }
+      .stat-item {
+        text-align: center;
+      }
+      .stat-num {
+        font-family: "Poppins", sans-serif;
+        font-size: 2.8rem;
+        font-weight: 800;
+        color: var(--primary);
+        line-height: 1;
+      }
+      .stat-num .plus {
+        color: var(--accent);
+      }
+      .stat-label {
+        font-size: 0.88rem;
+        color: var(--muted);
+        margin-top: 0.4rem;
+        font-weight: 500;
+      }
+      .stat-divider {
+        width: 1px;
+        background: var(--border);
+        align-self: stretch;
+      }
+
+      /* ── Section Header ── */
+      .section-header {
+        text-align: center;
+        margin-bottom: 3rem;
+      }
+      .section-eyebrow {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--primary);
+        margin-bottom: 0.6rem;
+      }
+      .section-title {
+        font-family: "Poppins", sans-serif;
+        font-size: clamp(1.6rem, 3vw, 2.2rem);
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 0.75rem;
+      }
+      .section-sub {
+        font-size: 0.95rem;
+        color: var(--muted);
+        max-width: 520px;
+        margin: 0 auto;
+      }
+
+      /* ── Books Section ── */
+      .books-section {
+        padding: 5rem 0;
+        background: var(--bg);
+      }
+      .book-card {
+        background: #fff;
+        border-radius: var(--radius);
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+        transition:
+          transform 0.25s,
+          box-shadow 0.25s;
+        height: 100%;
+      }
+      .book-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.1);
+      }
+      .book-cover {
+        height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .book-cover-icon {
+        font-size: 2.8rem;
+        opacity: 0.85;
+      }
+      .book-cover-badge {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+        font-size: 0.67rem;
+        font-weight: 700;
+        padding: 0.2rem 0.55rem;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(4px);
+      }
+      .book-body {
+        padding: 1rem;
+      }
+      .book-category {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--primary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.4rem;
+      }
+      .book-title {
+        font-family: "Poppins", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 0.2rem;
+        line-height: 1.35;
+      }
+      .book-author {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 0.65rem;
+      }
+      .book-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .book-condition {
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.2rem 0.55rem;
+        border-radius: 20px;
+      }
+      .cond-great {
+        background: #d1fae5;
+        color: #065f46;
+      }
+      .cond-good {
+        background: #dbeafe;
+        color: #1e40af;
+      }
+      .cond-fair {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .btn-book-detail {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.3rem 0.75rem;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        transition: all 0.2s;
+      }
+      .btn-book-detail:hover {
+        background: var(--secondary);
+        color: #fff;
+      }
+
+      /* ── How It Works ── */
+      .how-section {
+        padding: 5rem 0;
+        background: #fff;
+      }
+      .step-card {
+        text-align: center;
+        padding: 2rem 1.5rem;
+        border-radius: var(--radius);
+        transition: all 0.25s;
+        position: relative;
+      }
+      .step-card:hover {
+        background: #f0f7ff;
+        transform: translateY(-3px);
+      }
+      .step-num {
+        font-family: "Poppins", sans-serif;
+        font-size: 0.72rem;
+        font-weight: 800;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 1rem;
+      }
+      .step-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin: 0 auto 1.25rem;
+        position: relative;
+      }
+      .step-arrow {
+        position: absolute;
+        top: 50%;
+        right: -2rem;
+        transform: translateY(-50%);
+        color: var(--border);
+        font-size: 1.5rem;
+      }
+      .step-title {
+        font-family: "Poppins", sans-serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+      }
+      .step-desc {
+        font-size: 0.85rem;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      /* ── Testimonials ── */
+      .testi-section {
+        padding: 5rem 0;
+        background: var(--bg);
+      }
+      .testi-card {
+        background: #fff;
+        border-radius: var(--radius);
+        padding: 1.75rem;
+        box-shadow: var(--card-shadow);
+        transition: transform 0.25s;
+      }
+      .testi-card:hover {
+        transform: translateY(-3px);
+      }
+      .testi-stars {
+        color: var(--accent);
+        font-size: 0.9rem;
+        margin-bottom: 0.75rem;
+      }
+      .testi-quote {
+        font-size: 0.9rem;
+        color: var(--text);
+        line-height: 1.7;
+        margin-bottom: 1.25rem;
+      }
+      .testi-author-name {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--dark);
+      }
+      .testi-author-role {
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      .testi-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #fff;
+        flex-shrink: 0;
+      }
+
+      /* ── CTA ── */
+      .cta-section {
+        padding: 5rem 0;
+        background: linear-gradient(135deg, var(--dark) 0%, #1e3a8a 100%);
+        position: relative;
+        overflow: hidden;
+      }
+      .cta-section::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at 80% 50%,
+          rgba(245, 158, 11, 0.1) 0%,
+          transparent 60%
+        );
+      }
+      .cta-title {
+        font-family: "Poppins", sans-serif;
+        font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 1rem;
+      }
+      .cta-sub {
+        font-size: 1rem;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 2rem;
+      }
+
+      /* ── Footer ── */
+      .footer-section {
+        background: var(--dark);
+        padding: 3.5rem 0 1.5rem;
+      }
+      .footer-brand-text {
+        font-family: "Poppins", sans-serif;
+        font-weight: 800;
+        font-size: 1.4rem;
+        color: #fff;
+      }
+      .footer-brand-text span {
+        color: var(--primary);
+      }
+      .footer-desc {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.5);
+        line-height: 1.7;
+        margin-top: 0.6rem;
+      }
+      .footer-heading {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.4);
+        margin-bottom: 1rem;
+      }
+      .footer-link {
+        display: block;
+        color: rgba(255, 255, 255, 0.65);
+        font-size: 0.85rem;
+        text-decoration: none;
+        margin-bottom: 0.4rem;
+        transition: color 0.2s;
+      }
+      .footer-link:hover {
+        color: #fff;
+      }
+      .footer-divider {
+        border-color: rgba(255, 255, 255, 0.08);
+        margin: 2rem 0 1rem;
+      }
+      .footer-copy {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.35);
+      }
+      .social-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.07);
+        color: rgba(255, 255, 255, 0.65);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        margin-right: 0.4rem;
+      }
+      .social-btn:hover {
+        background: var(--primary);
+        color: #fff;
+      }
+
+      /* ── Book Detail Modal ── */
+      .modal-book-cover {
+        height: 160px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        margin-bottom: 1rem;
+      }
+
+      /* ── Animations ── */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .fade-up {
+        opacity: 0;
+        animation: fadeUp 0.6s ease forwards;
+      }
+      .fade-up-1 {
+        animation-delay: 0.1s;
+      }
+      .fade-up-2 {
+        animation-delay: 0.2s;
+      }
+      .fade-up-3 {
+        animation-delay: 0.3s;
+      }
+      .fade-up-4 {
+        animation-delay: 0.4s;
+      }
+
+      /* ── Toast ── */
+      .toast-stack {
+        position: fixed;
+        bottom: 1.5rem;
+        right: 1.5rem;
+        z-index: 9999;
+      }
+
+      /* ── Dark Mode Toggle ── */
+      .dark-toggle {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: none;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        transition: all 0.2s;
+      }
+      .dark-toggle:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ══════════════════════════════════ NAVBAR ══════════════════════════════════ -->
+    <nav
+      class="navbar navbar-expand-lg navbar-bukubagi sticky-top"
+      id="mainNav"
+    >
+      <div class="container">
+        <a href="index.html" class="navbar-brand-text me-3"
+          >Buku<span>Bagi</span><span class="dot">.</span></a
+        >
+        <button
+          class="navbar-toggler border-0"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navMenu"
+          title="Toggle navigation"
+          aria-label="Toggle navigation"
+        >
+          <i
+            class="bi bi-list"
+            style="font-size: 1.4rem; color: var(--dark)"
+          ></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+          <ul class="navbar-nav mx-auto gap-1">
+            <li class="nav-item">
+              <a class="nav-link-custom active" href="index.html">Beranda</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link-custom" href="pages/books.html"
+                >Katalog Buku</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link-custom" href="pages/donate.html">Donasi</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link-custom" href="#howItWorks">Cara Kerja</a>
+            </li>
+          </ul>
+          <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+            <button
+              class="dark-toggle"
+              onclick="toggleDark()"
+              id="darkBtn"
+              title="Toggle dark mode"
+            >
+              <i class="bi bi-moon-stars"></i>
+            </button>
+            <a href="pages/login.html" class="btn btn-nav-login">Masuk</a>
+            <a href="pages/register.html" class="btn btn-nav-primary"
+              >Daftar Gratis</a
+            >
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ══════════════════════════════════ HERO ══════════════════════════════════ -->
+    <section class="hero-section">
+      <div class="container position-relative">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-6">
+            <div class="hero-badge fade-up">
+              <i class="bi bi-stars"></i> Platform #1 Donasi Buku Mahasiswa
+            </div>
+            <h1 class="hero-title fade-up fade-up-1">
+              Bagikan <span class="highlight">Ilmu</span>,<br />
+              Bantu Sesama<br />Mahasiswa
+            </h1>
+            <p class="hero-desc fade-up fade-up-2">
+              BukuBagi menghubungkan mahasiswa yang ingin mendonasikan buku
+              akademik bekas dengan mahasiswa yang membutuhkan. Gratis, mudah,
+              dan berdampak nyata.
+            </p>
+            <div class="d-flex gap-3 flex-wrap fade-up fade-up-3">
+              <a href="pages/books.html" class="btn-hero-primary">
+                <i class="bi bi-book-open"></i> Jelajahi Buku
+              </a>
+              <a href="pages/donate.html" class="btn-hero-outline">
+                <i class="bi bi-gift"></i> Donasi Sekarang
+              </a>
+            </div>
+            <div class="hero-trust fade-up fade-up-4">
+              <div class="hero-avatars">
+                <div class="hero-avatar" style="background: #7c3aed">R</div>
+                <div class="hero-avatar" style="background: #0891b2">S</div>
+                <div class="hero-avatar" style="background: #059669">B</div>
+                <div class="hero-avatar" style="background: #d97706">N</div>
+                <div class="hero-avatar" style="background: #2563eb">+</div>
+              </div>
+              <div class="hero-trust-text">
+                Bergabung bersama <strong>500+ mahasiswa</strong><br />yang
+                telah berbagi buku
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="hero-visual">
+              <div class="hero-card-main">
+                <div class="hero-card-img">📚</div>
+                <div class="hero-card-body">
+                  <div
+                    class="d-flex align-items-center justify-content-between"
+                  >
+                    <div>
+                      <div
+                        style="
+                          font-family: &quot;Poppins&quot;, sans-serif;
+                          font-weight: 700;
+                          font-size: 0.95rem;
+                          color: var(--dark);
+                        "
+                      >
+                        Introduction to Algorithms
+                      </div>
+                      <div style="font-size: 0.78rem; color: var(--muted)">
+                        Thomas H. Cormen • Informatika
+                      </div>
+                    </div>
+                    <span class="book-condition cond-great">Baik</span>
+                  </div>
+                  <div
+                    class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between"
+                  >
+                    <span style="font-size: 0.78rem; color: var(--muted)"
+                      ><i class="bi bi-geo-alt me-1"></i>UGM, Yogyakarta</span
+                    >
+                    <button class="btn-book-detail">Lihat Detail</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hero-card-stat stat-1">
+                <div
+                  class="hero-card-stat-icon"
+                  style="background: #d1fae5; color: #065f46"
+                >
+                  <i class="bi bi-book-fill"></i>
+                </div>
+                <div>
+                  <div class="hero-card-stat-val">1.000+</div>
+                  <div class="hero-card-stat-lab">Buku Tersedia</div>
+                </div>
+              </div>
+              <div class="hero-card-stat stat-2">
+                <div
+                  class="hero-card-stat-icon"
+                  style="background: #fef3c7; color: #92400e"
+                >
+                  <i class="bi bi-people-fill"></i>
+                </div>
+                <div>
+                  <div class="hero-card-stat-val">500+</div>
+                  <div class="hero-card-stat-lab">Mahasiswa Terbantu</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ STATS ══════════════════════════════════ -->
+    <section class="stats-section">
+      <div class="container">
+        <div class="row align-items-center justify-content-center g-4">
+          <div class="col-6 col-md-3">
+            <div class="stat-item">
+              <div class="stat-num" id="statBooks">
+                0<span class="plus">+</span>
+              </div>
+              <div class="stat-label">Buku Didonasikan</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-item">
+              <div class="stat-num" id="statStudents">
+                0<span class="plus">+</span>
+              </div>
+              <div class="stat-label">Mahasiswa Terbantu</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-item">
+              <div class="stat-num" id="statUni">
+                0<span class="plus">+</span>
+              </div>
+              <div class="stat-label">Universitas Bergabung</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-item">
+              <div class="stat-num" id="statDonors">
+                0<span class="plus">+</span>
+              </div>
+              <div class="stat-label">Pendonor Aktif</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ FEATURED BOOKS ══════════════════════════════════ -->
+    <section class="books-section" id="featuredBooks">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Katalog Buku</div>
+          <h2 class="section-title">Buku Akademik Tersedia</h2>
+          <p class="section-sub">
+            Temukan buku teks dan referensi akademik berkualitas yang
+            didonasikan oleh mahasiswa dari berbagai universitas.
+          </p>
+        </div>
+
+        <!-- Filter Pills -->
+        <div
+          class="d-flex flex-wrap gap-2 justify-content-center mb-4"
+          id="categoryFilters"
+        >
+          <button
+            class="btn btn-sm rounded-pill px-3 filter-btn active"
+            data-filter="all"
+            onclick="filterCategory(this, 'all')"
+            style="font-size: 0.8rem"
+          >
+            Semua
+          </button>
+          <button
+            class="btn btn-sm btn-outline-secondary rounded-pill px-3 filter-btn"
+            data-filter="Informatika"
+            onclick="filterCategory(this, 'Informatika')"
+            style="font-size: 0.8rem"
+          >
+            Informatika
+          </button>
+          <button
+            class="btn btn-sm btn-outline-secondary rounded-pill px-3 filter-btn"
+            data-filter="Matematika"
+            onclick="filterCategory(this, 'Matematika')"
+            style="font-size: 0.8rem"
+          >
+            Matematika
+          </button>
+          <button
+            class="btn btn-sm btn-outline-secondary rounded-pill px-3 filter-btn"
+            data-filter="Artificial Intelligence"
+            onclick="filterCategory(this, 'Artificial Intelligence')"
+            style="font-size: 0.8rem"
+          >
+            AI
+          </button>
+          <button
+            class="btn btn-sm btn-outline-secondary rounded-pill px-3 filter-btn"
+            data-filter="Data Science"
+            onclick="filterCategory(this, 'Data Science')"
+            style="font-size: 0.8rem"
+          >
+            Data Science
+          </button>
+          <button
+            class="btn btn-sm btn-outline-secondary rounded-pill px-3 filter-btn"
+            data-filter="Ekonomi"
+            onclick="filterCategory(this, 'Ekonomi')"
+            style="font-size: 0.8rem"
+          >
+            Ekonomi
+          </button>
+        </div>
+
+        <div class="row g-3" id="booksGrid"></div>
+
+        <div class="text-center mt-4">
+          <a
+            href="pages/books.html"
+            class="btn btn-outline-primary rounded-pill px-4"
+            style="font-size: 0.88rem"
+          >
+            Lihat Semua Buku <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ HOW IT WORKS ══════════════════════════════════ -->
+    <section class="how-section" id="howItWorks">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Cara Kerja</div>
+          <h2 class="section-title">Sederhana & Mudah Digunakan</h2>
+          <p class="section-sub">
+            Tiga langkah mudah untuk mulai berbagi atau mendapatkan buku
+            akademik.
+          </p>
+        </div>
+        <div class="row g-4 justify-content-center">
+          <div class="col-md-4">
+            <div class="step-card">
+              <div class="step-num">Langkah 01</div>
+              <div class="step-icon" style="background: #eff6ff">📖</div>
+              <h3 class="step-title">Jelajahi Katalog</h3>
+              <p class="step-desc">
+                Cari buku yang kamu butuhkan menggunakan filter kategori,
+                kondisi, atau kata kunci. Tersedia 1.000+ buku akademik.
+              </p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="step-card">
+              <div class="step-num">Langkah 02</div>
+              <div class="step-icon" style="background: #fffbeb">🎁</div>
+              <h3 class="step-title">Donasikan Bukumu</h3>
+              <p class="step-desc">
+                Punya buku bekas yang masih layak pakai? Isi formulir donasi
+                singkat dan upload foto buku. Admin akan memverifikasi dalam
+                1x24 jam.
+              </p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="step-card">
+              <div class="step-num">Langkah 03</div>
+              <div class="step-icon" style="background: #f0fdf4">🤝</div>
+              <h3 class="step-title">Bantu Sesama</h3>
+              <p class="step-desc">
+                Buku yang kamu donasikan akan membantu mahasiswa lain dalam
+                proses belajar mereka. Ilmu yang dibagikan selalu berkembang.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ TESTIMONIALS ══════════════════════════════════ -->
+    <section class="testi-section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Testimoni</div>
+          <h2 class="section-title">Kata Mereka tentang BukuBagi</h2>
+          <p class="section-sub">
+            Ribuan mahasiswa telah merasakan manfaat platform donasi buku ini.
+          </p>
+        </div>
+        <div class="row g-4" id="testimonialsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ CTA ══════════════════════════════════ -->
+    <section class="cta-section">
+      <div class="container text-center position-relative">
+        <div class="section-eyebrow" style="color: rgba(245, 158, 11, 0.8)">
+          Mulai Sekarang
+        </div>
+        <h2 class="cta-title">Bagikan Ilmu Melalui Buku</h2>
+        <p class="cta-sub">
+          Bergabung bersama ribuan mahasiswa yang sudah saling berbagi dan
+          membantu. Gratis selamanya.
+        </p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+          <a
+            href="pages/register.html"
+            class="btn-hero-primary"
+            style="
+              background: var(--accent);
+              color: var(--dark);
+              box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+            "
+          >
+            <i class="bi bi-person-plus"></i> Daftar Gratis Sekarang
+          </a>
+          <a
+            href="pages/books.html"
+            class="btn-hero-outline"
+            style="border-color: rgba(255, 255, 255, 0.3); color: #fff"
+          >
+            <i class="bi bi-book-open"></i> Jelajahi Katalog
+          </a>
+        </div>
+        <div
+          class="mt-4"
+          style="font-size: 0.8rem; color: rgba(255, 255, 255, 0.35)"
+        >
+          Tidak perlu kartu kredit • 100% Gratis • Daftar dalam 30 detik
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ FOOTER ══════════════════════════════════ -->
+    <footer class="footer-section">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="footer-brand-text">Buku<span>Bagi</span>.</div>
+            <p class="footer-desc">
+              Platform donasi buku akademik yang menghubungkan mahasiswa pemberi
+              dan penerima manfaat di seluruh Indonesia.
+            </p>
+            <div class="mt-3">
+              <a href="#" class="social-btn"><i class="bi bi-instagram"></i></a>
+              <a href="#" class="social-btn"><i class="bi bi-twitter-x"></i></a>
+              <a href="#" class="social-btn"><i class="bi bi-linkedin"></i></a>
+              <a href="#" class="social-btn"><i class="bi bi-youtube"></i></a>
+            </div>
+          </div>
+          <div class="col-sm-4 col-lg-2 offset-lg-1">
+            <div class="footer-heading">Platform</div>
+            <a href="pages/books.html" class="footer-link">Katalog Buku</a>
+            <a href="pages/donate.html" class="footer-link">Donasi Buku</a>
+            <a href="pages/register.html" class="footer-link">Daftar Akun</a>
+            <a href="pages/login.html" class="footer-link">Masuk</a>
+            <a href="pages/admin/dashboard.html" class="footer-link"
+              >Admin Panel</a
+            >
+          </div>
+          <div class="col-sm-4 col-lg-2">
+            <div class="footer-heading">Kategori</div>
+            <a href="pages/books.html" class="footer-link">Informatika</a>
+            <a href="pages/books.html" class="footer-link">Matematika</a>
+            <a href="pages/books.html" class="footer-link">Fisika</a>
+            <a href="pages/books.html" class="footer-link">Ekonomi</a>
+            <a href="pages/books.html" class="footer-link">Data Science</a>
+          </div>
+          <div class="col-sm-4 col-lg-3">
+            <div class="footer-heading">Kontak</div>
+            <div class="footer-link">
+              <i class="bi bi-envelope me-2"></i>hello@bukubagi.id
+            </div>
+            <div class="footer-link">
+              <i class="bi bi-telephone me-2"></i>+62 812-3456-7890
+            </div>
+            <div class="footer-link">
+              <i class="bi bi-geo-alt me-2"></i>Yogyakarta, Indonesia
+            </div>
+            <div
+              class="mt-3 p-3 rounded-3"
+              style="background: rgba(255, 255, 255, 0.05)"
+            >
+              <div
+                style="
+                  font-size: 0.75rem;
+                  color: rgba(255, 255, 255, 0.5);
+                  margin-bottom: 0.5rem;
+                "
+              >
+                Newsletter
+              </div>
+              <div class="input-group input-group-sm">
+                <input
+                  type="email"
+                  class="form-control"
+                  placeholder="Email kamu..."
+                  style="
+                    border-radius: 8px 0 0 8px;
+                    background: rgba(255, 255, 255, 0.08);
+                    border-color: rgba(255, 255, 255, 0.12);
+                    color: #fff;
+                    font-size: 0.8rem;
+                  "
+                />
+                <button
+                  class="btn btn-primary"
+                  style="border-radius: 0 8px 8px 0; font-size: 0.8rem"
+                >
+                  <i class="bi bi-send"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <hr class="footer-divider" />
+        <div
+          class="d-flex align-items-center justify-content-between flex-wrap gap-2"
+        >
+          <div class="footer-copy">
+            © 2026 BukuBagi. Dibuat dengan sepenuh hati untuk mahasiswa
+            Indonesia.
+          </div>
+          <div class="footer-copy">
+            <a
+              href="#"
+              style="color: rgba(255, 255, 255, 0.35); text-decoration: none"
+              >Privasi</a
+            >
+            &nbsp;·&nbsp;
+            <a
+              href="#"
+              style="color: rgba(255, 255, 255, 0.35); text-decoration: none"
+              >Syarat & Ketentuan</a
+            >
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ── Book Detail Modal ── -->
+    <div class="modal fade" id="bookDetailModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 overflow-hidden">
+          <div class="modal-header border-0 pb-0">
+            <h5
+              class="modal-title"
+              style="
+                font-family: &quot;Poppins&quot;, sans-serif;
+                font-weight: 700;
+                font-size: 1rem;
+              "
+              id="modalBookTitle"
+            >
+              —
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body" id="modalBookContent"></div>
+          <div class="modal-footer bg-light">
+            <button
+              type="button"
+              class="btn btn-outline-secondary rounded-pill"
+              data-bs-dismiss="modal"
+            >
+              Tutup
+            </button>
+            <a
+              href="pages/donate.html"
+              class="btn btn-primary rounded-pill px-4"
+            >
+              <i class="bi bi-gift me-1"></i> Donasi Buku Serupa
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-stack" id="toastStack"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../assets/js/config.js"></script>
+    <script src="../assets/js/supabase.js"></script>
+    <script>
+      // ── BOOKS DATA ──
+      const BOOKS = [
+        {
+          id: 1,
+          title: "Introduction to Algorithms",
+          author: "Thomas H. Cormen",
+          category: "Informatika",
+          condition: "Baik",
+          icon: "📘",
+          color: "#1E40AF",
+          desc: "Buku algoritma paling komprehensif yang digunakan di ribuan universitas dunia. Mencakup analisis kompleksitas, sorting, struktur data, dan algoritma grafik.",
+          donor: "Raka Aditya",
+          university: "UGM",
+        },
+        {
+          id: 2,
+          title: "Discrete Mathematics",
+          author: "Kenneth H. Rosen",
+          category: "Matematika",
+          condition: "Sangat Baik",
+          icon: "📗",
+          color: "#065F46",
+          desc: "Dasar matematika diskrit yang esensial untuk ilmu komputer. Mencakup logika, himpunan, relasi, fungsi, dan kombinatorika.",
+          donor: "Sari Indah",
+          university: "UNY",
+        },
+        {
+          id: 3,
+          title: "Database System Concepts",
+          author: "Abraham Silberschatz",
+          category: "Informatika",
+          condition: "Baik",
+          icon: "📙",
+          color: "#92400E",
+          desc: "Referensi lengkap sistem basis data meliputi SQL, desain ER, normalisasi, transaksi, dan recovery.",
+          donor: "Budi Wijaya",
+          university: "UII",
+        },
+        {
+          id: 4,
+          title: "Computer Networking",
+          author: "James F. Kurose",
+          category: "Informatika",
+          condition: "Cukup Baik",
+          icon: "📕",
+          color: "#991B1B",
+          desc: "Pendekatan top-down dalam memahami jaringan komputer dari lapisan aplikasi hingga lapisan fisik.",
+          donor: "Nadia Fitri",
+          university: "UAJY",
+        },
+        {
+          id: 5,
+          title: "Operating System Concepts",
+          author: "Abraham Silberschatz",
+          category: "Informatika",
+          condition: "Baik",
+          icon: "📘",
+          color: "#1E3A8A",
+          desc: "Konsep sistem operasi lengkap termasuk manajemen proses, memori, file system, dan keamanan.",
+          donor: "Dimas Pratama",
+          university: "AMIKOM",
+        },
+        {
+          id: 6,
+          title: "Software Engineering",
+          author: "Ian Sommerville",
+          category: "Informatika",
+          condition: "Sangat Baik",
+          icon: "📗",
+          color: "#166534",
+          desc: "Prinsip dan praktik rekayasa perangkat lunak modern dari requirements hingga maintenance.",
+          donor: "Anisa Rahman",
+          university: "UGM",
+        },
+        {
+          id: 7,
+          title: "Data Structures & Algorithms",
+          author: "Michael T. Goodrich",
+          category: "Informatika",
+          condition: "Baik",
+          icon: "📙",
+          color: "#78350F",
+          desc: "Implementasi dan analisis struktur data dan algoritma menggunakan pendekatan modern.",
+          donor: "Fajar Nugroho",
+          university: "UNY",
+        },
+        {
+          id: 8,
+          title: "Linear Algebra & Its Applications",
+          author: "Gilbert Strang",
+          category: "Matematika",
+          condition: "Baik",
+          icon: "📕",
+          color: "#7F1D1D",
+          desc: "Aljabar linear dengan aplikasi praktis di ilmu komputer, fisika, dan teknik.",
+          donor: "Dewi Lestari",
+          university: "UMN",
+        },
+        {
+          id: 9,
+          title: "Calculus: Early Transcendentals",
+          author: "James Stewart",
+          category: "Matematika",
+          condition: "Cukup Baik",
+          icon: "📘",
+          color: "#1E40AF",
+          desc: "Kalkulus komprehensif untuk mahasiswa sains dan teknik, dari limit hingga integral ganda.",
+          donor: "Hendra Kusuma",
+          university: "UPN",
+        },
+        {
+          id: 10,
+          title: "Artificial Intelligence",
+          author: "Stuart J. Russell",
+          category: "Artificial Intelligence",
+          condition: "Sangat Baik",
+          icon: "🤖",
+          color: "#4C1D95",
+          desc: "Buku AI paling komprehensif yang mencakup pencarian, pembelajaran mesin, logika, dan perencanaan.",
+          donor: "Rina Susanti",
+          university: "UAD",
+        },
+        {
+          id: 11,
+          title: "Probability and Statistics",
+          author: "Jay L. Devore",
+          category: "Matematika",
+          condition: "Baik",
+          icon: "📊",
+          color: "#0C4A6E",
+          desc: "Teori probabilitas dan statistik untuk insinyur dan ilmuwan dengan banyak contoh aplikasi.",
+          donor: "Bagas Priyanto",
+          university: "UMY",
+        },
+        {
+          id: 12,
+          title: "Computer Organization & Design",
+          author: "David A. Patterson",
+          category: "Informatika",
+          condition: "Baik",
+          icon: "💻",
+          color: "#134E4A",
+          desc: "Arsitektur dan organisasi komputer dari perspektif hardware dan software, termasuk RISC-V.",
+          donor: "Laras Ayu",
+          university: "AMIKOM",
+        },
+        {
+          id: 13,
+          title: "Machine Learning",
+          author: "Kevin P. Murphy",
+          category: "Artificial Intelligence",
+          condition: "Sangat Baik",
+          icon: "🧠",
+          color: "#581C87",
+          desc: "Pendekatan probabilistik untuk machine learning mencakup model generatif dan diskriminatif.",
+          donor: "Rizki Maulana",
+          university: "IST Akprind",
+        },
+        {
+          id: 14,
+          title: "Deep Learning",
+          author: "Ian Goodfellow",
+          category: "Data Science",
+          condition: "Baik",
+          icon: "🔬",
+          color: "#164E63",
+          desc: "Referensi utama deep learning dari neural networks hingga generative adversarial networks.",
+          donor: "Putri Maharani",
+          university: "STMIK Akakom",
+        },
+        {
+          id: 15,
+          title: "Clean Code",
+          author: "Robert C. Martin",
+          category: "Informatika",
+          condition: "Baik",
+          icon: "✨",
+          color: "#365314",
+          desc: "Panduan menulis kode yang bersih, mudah dibaca, dan maintainable oleh Uncle Bob.",
+          donor: "Yoga Prasetyo",
+          university: "UNY",
+        },
+        {
+          id: 16,
+          title: "Introduction to Statistical Learning",
+          author: "Gareth James",
+          category: "Data Science",
+          condition: "Sangat Baik",
+          icon: "📈",
+          color: "#1C1917",
+          desc: "Pengantar statistika pembelajaran dengan aplikasi menggunakan R, cocok untuk pemula.",
+          donor: "Salsa Nabilah",
+          university: "UGM",
+        },
+      ];
+
+      // ── TESTIMONIALS DATA ──
+      const TESTIMONIALS = [
+        {
+          name: "Raka Aditya",
+          role: "Mhs. Informatika, UGM",
+          text: "BukuBagi benar-benar membantu saya mendapatkan buku algoritma yang mahal. Donatur sangat baik dan kondisi buku seperti yang dijanjikan.",
+          stars: 5,
+          color: "#7C3AED",
+        },
+        {
+          name: "Sari Indah Permata",
+          role: "Mhs. Matematika, UNY",
+          text: "Platform yang sangat memudahkan. Saya berhasil mendonasikan 5 buku matematika dan sekarang bisa dipakai oleh adik tingkat yang membutuhkan.",
+          stars: 5,
+          color: "#0891B2",
+        },
+        {
+          name: "Budi Wijaya",
+          role: "Alumni Teknik Informatika, UII",
+          text: "Setelah lulus, saya donasikan semua buku kuliah di sini. Senang sekali masih bisa berkontribusi untuk pendidikan mahasiswa lain.",
+          stars: 5,
+          color: "#059669",
+        },
+        {
+          name: "Nadia Fitri Rahayu",
+          role: "Mhs. Sistem Informasi, UAJY",
+          text: "Proses donasi sangat mudah! Admin responsif dan verifikasi cepat. Dalam sehari buku saya sudah tampil di katalog.",
+          stars: 4,
+          color: "#DC2626",
+        },
+        {
+          name: "Dimas Pratama",
+          role: "Mhs. Ilmu Komputer, AMIKOM",
+          text: "Awalnya ragu, tapi ternyata kualitas buku yang tersedia sangat baik. Sudah mendapatkan 3 buku gratis untuk semester ini!",
+          stars: 5,
+          color: "#D97706",
+        },
+        {
+          name: "Anisa Rahman",
+          role: "Mhs. Statistika, UGM",
+          text: "Program yang sangat mulia. Semoga BukuBagi terus berkembang dan bisa menjangkau lebih banyak mahasiswa di seluruh Indonesia.",
+          stars: 5,
+          color: "#2563EB",
+        },
+      ];
+
+      // ── Render Books ──
+      function renderBooks(filter = "all") {
+        const grid = document.getElementById("booksGrid");
+        const data =
+          filter === "all" ? BOOKS : BOOKS.filter((b) => b.category === filter);
+        grid.innerHTML = "";
+        data.slice(0, 12).forEach((b) => {
+          const condClass =
+            b.condition === "Sangat Baik"
+              ? "cond-great"
+              : b.condition === "Baik"
+                ? "cond-good"
+                : "cond-fair";
+          grid.innerHTML += `
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="book-card">
+          <div class="book-cover" style="background:linear-gradient(135deg,${b.color}22,${b.color}44);">
+            <span class="book-cover-icon">${b.icon}</span>
+            <span class="book-cover-badge" style="color:${b.color};">${b.category}</span>
+          </div>
+          <div class="book-body">
+            <div class="book-title">${b.title}</div>
+            <div class="book-author">${b.author}</div>
+            <div class="book-meta">
+              <span class="book-condition ${condClass}">${b.condition}</span>
+              <button class="btn-book-detail" onclick="showBookDetail(${b.id})">Detail</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+        });
+      }
+
+      function filterCategory(btn, cat) {
+        document.querySelectorAll(".filter-btn").forEach((b) => {
+          b.classList.remove("active", "btn-primary");
+          b.classList.add("btn-outline-secondary");
+        });
+        btn.classList.add("active", "btn-primary");
+        btn.classList.remove("btn-outline-secondary");
+        renderBooks(cat);
+      }
+
+      // ── Book Detail Modal ──
+      function showBookDetail(id) {
+        const b = BOOKS.find((x) => x.id === id);
+        const condClass =
+          b.condition === "Sangat Baik"
+            ? "cond-great"
+            : b.condition === "Baik"
+              ? "cond-good"
+              : "cond-fair";
+        document.getElementById("modalBookTitle").textContent = b.title;
+        document.getElementById("modalBookContent").innerHTML = `
+    <div class="modal-book-cover" style="background:linear-gradient(135deg,${b.color}22,${b.color}44);">
+      <span style="font-size:3.5rem;">${b.icon}</span>
+    </div>
+    <div class="row g-2 mb-3">
+      <div class="col-6"><small class="text-muted d-block" style="font-size:.72rem;">Penulis</small><strong style="font-size:.88rem;">${b.author}</strong></div>
+      <div class="col-6"><small class="text-muted d-block" style="font-size:.72rem;">Kategori</small><strong style="font-size:.88rem;">${b.category}</strong></div>
+      <div class="col-6"><small class="text-muted d-block" style="font-size:.72rem;">Kondisi</small><span class="book-condition ${condClass}">${b.condition}</span></div>
+      <div class="col-6"><small class="text-muted d-block" style="font-size:.72rem;">Status</small><span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" style="font-size:.72rem;">Tersedia</span></div>
+    </div>
+    <div class="mb-3">
+      <small class="text-muted d-block" style="font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem;">Deskripsi</small>
+      <p style="font-size:.86rem;color:var(--text);line-height:1.7;margin:0;">${b.desc}</p>
+    </div>
+    <div class="p-3 rounded-3" style="background:#F8FAFC;">
+      <div class="d-flex align-items-center gap-2">
+        <div style="width:32px;height:32px;border-radius:50%;background:${b.color};color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;">${b.donor
+          .split(" ")
+          .map((n) => n[0])
+          .join("")}</div>
+        <div>
+          <div style="font-size:.82rem;font-weight:600;">${b.donor}</div>
+          <div style="font-size:.74rem;color:var(--muted);">${b.university}</div>
+        </div>
+      </div>
+    </div>`;
+        new bootstrap.Modal(document.getElementById("bookDetailModal")).show();
+      }
+
+      // ── Render Testimonials ──
+      function renderTestimonials() {
+        const grid = document.getElementById("testimonialsGrid");
+        TESTIMONIALS.forEach((t) => {
+          const initials = t.name
+            .split(" ")
+            .map((n) => n[0])
+            .join("")
+            .slice(0, 2);
+          const stars = "★".repeat(t.stars) + "☆".repeat(5 - t.stars);
+          grid.innerHTML += `
+      <div class="col-md-6 col-lg-4">
+        <div class="testi-card">
+          <div class="testi-stars">${stars}</div>
+          <p class="testi-quote">"${t.text}"</p>
+          <div class="d-flex align-items-center gap-2">
+            <div class="testi-avatar" style="background:${t.color};">${initials}</div>
+            <div>
+              <div class="testi-author-name">${t.name}</div>
+              <div class="testi-author-role">${t.role}</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+        });
+      }
+
+      // ── Counter Animation ──
+      function animateCounter(id, target, suffix = "") {
+        const el = document.getElementById(id);
+        if (!el) return;
+        let current = 0;
+        const step = Math.ceil(target / 60);
+        const timer = setInterval(() => {
+          current = Math.min(current + step, target);
+          el.innerHTML = `${current.toLocaleString("id-ID")}<span class="plus">+</span>`;
+          if (current >= target) clearInterval(timer);
+        }, 25);
+      }
+
+      // ── Navbar Scroll ──
+      window.addEventListener("scroll", () => {
+        const nav = document.getElementById("mainNav");
+        nav.classList.toggle("scrolled", window.scrollY > 40);
+      });
+
+      // ── Dark Mode ──
+      function toggleDark() {
+        document.body.classList.toggle("dark-mode");
+        const btn = document.getElementById("darkBtn");
+        btn.innerHTML = document.body.classList.contains("dark-mode")
+          ? '<i class="bi bi-sun"></i>'
+          : '<i class="bi bi-moon-stars"></i>';
+      }
+
+      // ── Init ──
+      document.addEventListener("DOMContentLoaded", () => {
+        renderBooks();
+        renderTestimonials();
+
+        // Counter with IntersectionObserver
+        const statsEl = document.querySelector(".stats-section");
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries[0].isIntersecting) {
+              animateCounter("statBooks", 1247);
+              animateCounter("statStudents", 583);
+              animateCounter("statUni", 52);
+              animateCounter("statDonors", 234);
+              observer.disconnect();
+            }
+          },
+          { threshold: 0.3 },
+        );
+        if (statsEl) observer.observe(statsEl);
+
+        // Filter button init
+        const firstFilter = document.querySelector(".filter-btn");
+        if (firstFilter) {
+          firstFilter.classList.add("btn-primary");
+          firstFilter.classList.remove("btn-outline-secondary");
+        }
+      });
+    </script>
+  </body>
+</html>
