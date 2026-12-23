@@ -31,7 +31,7 @@ project/
 │           ├── main.js       # NEW: Global initialization
 │           └── config.js     # Config + fallback data
 │
-├── server/                    # Backend (Express.js)
+├── backend/                   # Backend (Express.js)
 │   ├── app.js                # Express app entry point
 │   ├── package.json
 │   ├── .env                  # Environment variables
@@ -116,12 +116,35 @@ Supabase PostgreSQL
 - npm or yarn
 - Supabase account with credentials configured in `.env`
 
+### 🗄️ Wajib: Migrasi Database (sekali saja)
+
+Jika tabel `books` / `donations` di Supabase belum punya kolom
+(`book_author`, `book_category`, `donor_university`, `cover_color`, dst.),
+jalankan migrasi ini satu kali:
+
+1. Buka **Supabase Dashboard → SQL Editor**
+2. Salin seluruh isi [`backend/migrations/001_sinkronisasi_skema.sql`](backend/migrations/001_sinkronisasi_skema.sql)
+3. Klik **Run**
+
+Skrip ini idempotent (aman dijalankan berulang): menambah kolom yang kurang,
+menyamakan nilai status (`pending` → `Pending`, `available` → `Available`),
+dan memperbarui CHECK constraint.
+
+### 🔑 Login Admin
+
+| Peran  | Email               | Password           |
+| ------ | ------------------- | ------------------ |
+| Admin  | `admin@bukubagi.com` | `AdminBukuBagi2026` |
+
+Buka `http://localhost:3001/login` lalu masuk dengan kredensial di atas.
+Ganti password melalui Supabase Dashboard → Authentication → Users bila perlu.
+
 ### Installation
 
 #### Backend Setup
 
 ```bash
-cd server
+cd backend
 npm install
 cp .env.example .env  # Configure with your Supabase credentials
 npm start             # Runs on http://localhost:3000
@@ -129,18 +152,44 @@ npm start             # Runs on http://localhost:3000
 
 #### Frontend
 
-The frontend is served by the Express server. Access at `http://localhost:3000`
+The Next.js frontend is served separately on port 3001. Open [http://localhost:3001](http://localhost:3001).
+It proxies API calls from `/api/*` to the Express backend on port 3000.
 
 ### Environment Variables (.env)
 
-```
+### Backend environment variables (`backend/.env`)
+
+```env
 PORT=3000
 NODE_ENV=development
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 JWT_SECRET=your-secret-key
-CLIENT_URL=http://localhost:3000
+CLIENT_URL=http://localhost:3001
 ```
+
+### Frontend environment variables (`frontend/.env.local`)
+
+```env
+API_BACKEND_URL=http://localhost:3000
+NEXT_PUBLIC_SITE_URL=http://localhost:3001
+```
+
+### Deploy to Vercel
+
+1. Push this repository to GitHub.
+2. Import the repository into Vercel with **Root Directory = `frontend`**.
+3. Add the frontend environment variables:
+   - `API_BACKEND_URL` = the public URL of your Express backend, for example `https://bukubagi-api.onrender.com`
+   - `NEXT_PUBLIC_SITE_URL` = the final Vercel frontend URL
+4. Deploy the frontend.
+5. Deploy the backend separately on a Node.js host such as Render or Railway:
+   - Start command: `npm start`
+   - Set `PORT=3000`, `NODE_ENV=production`, Supabase keys, `JWT_SECRET`, and `CLIENT_URL=https://your-frontend.vercel.app`
+6. If the backend URL changes later, update `API_BACKEND_URL` and redeploy the frontend.
+
+Vercel cannot keep the Express API running inside the Next.js project as a persistent server, so frontend and backend are deployed as two services.
 
 ## Key Features Implemented
 
@@ -261,7 +310,7 @@ All existing Supabase tables are preserved:
 ### Start Development Server
 
 ```bash
-cd server
+cd backend
 npm run dev  # Uses nodemon for auto-reload
 ```
 
