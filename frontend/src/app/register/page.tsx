@@ -42,9 +42,19 @@ export default function RegisterPage() {
       <div className="auth-card" style={{ maxWidth: 480 }}>
         {/* Logo */}
         <div className="auth-logo">
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
-            <Image src="/logo.svg" alt="BukuBagi Logo" width={40} height={40} />
-            <span style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontWeight: 800, fontSize: "1.3rem", color: "var(--dark)", letterSpacing: "-0.025em" }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.6rem" }}>
+            <Image
+              src="/logo-bukubagi.jpg"
+              alt="BukuBagi Logo"
+              width={44}
+              height={44}
+              style={{
+                borderRadius: 10,
+                border: "2px solid #18181b",
+                objectFit: "cover",
+              }}
+            />
+            <span style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontWeight: 800, fontSize: "1.35rem", color: "var(--dark)", letterSpacing: "-0.025em" }}>
               Buku<span style={{ color: "var(--primary)" }}>Bagi</span>
             </span>
           </div>
@@ -63,16 +73,18 @@ export default function RegisterPage() {
           {FIELDS.map(({ key, label, type, icon, placeholder }) => (
             <div className="mb-3" key={key}>
               <label className="form-label" htmlFor={key}>{label}</label>
-              <div className="input-group">
-                <span className="input-group-text" style={{ borderColor: "var(--border2)", background: "var(--bg)" }}>
-                  <i className={`bi ${icon} text-muted`} />
+              <div className="auth-input-wrap">
+                <span className="auth-input-icon" aria-hidden="true">
+                  <i className={`bi ${icon}`} />
                 </span>
                 <input
-                  id={key} type={type} className="form-control"
+                  id={key}
+                  type={type}
+                  className="auth-input-field"
                   value={form[key as keyof typeof form]}
                   onChange={(e) => setForm((p) => ({ ...p, [key]: e.target.value }))}
-                  placeholder={placeholder} required
-                  style={{ borderLeft: 0 }}
+                  placeholder={placeholder}
+                  required
                 />
               </div>
             </div>

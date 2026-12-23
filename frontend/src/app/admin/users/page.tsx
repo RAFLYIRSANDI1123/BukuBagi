@@ -34,7 +34,13 @@ export default function AdminUsersPage() {
   }, [roleFilter]);
 
   useEffect(() => {
-    load();
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) load();
+    });
+    return () => {
+      active = false;
+    };
   }, [load]);
 
   async function toggleStatus(u: User) {

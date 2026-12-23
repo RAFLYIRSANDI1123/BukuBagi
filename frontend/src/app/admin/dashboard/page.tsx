@@ -75,7 +75,13 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    load();
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) load();
+    });
+    return () => {
+      active = false;
+    };
   }, [load]);
 
   return (
@@ -111,49 +117,42 @@ export default function AdminDashboardPage() {
 
       {/* Stat cards */}
       <div className="row g-3 mb-4">
-        {STAT_CARDS.map(({ key, label, icon, color, bg, href }) => (
+        {STAT_CARDS.map(({ key, label, icon, color, bg, href }, idx) => (
           <div className="col-sm-6 col-xl-3" key={key}>
             <Link href={href} style={{ textDecoration: "none" }}>
               <div
                 className="admin-card h-100 d-flex align-items-center gap-3"
                 style={{
-                  transition: "transform 0.2s, box-shadow 0.2s",
+                  transition: "transform 0.14s ease, box-shadow 0.14s ease",
                   cursor: "pointer",
-                  borderLeft: `3px solid ${color}`,
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLDivElement).style.transform = "translateY(-3px)";
-                  (e.currentTarget as HTMLDivElement).style.boxShadow = "0 8px 24px rgba(0,0,0,0.1)";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLDivElement).style.transform = "";
-                  (e.currentTarget as HTMLDivElement).style.boxShadow = "";
+                  background: idx === 0 ? "var(--yellow)" : "var(--surface)",
                 }}
               >
                 <div
                   style={{
                     width: 52,
                     height: 52,
-                    borderRadius: 14,
-                    background: bg,
+                    borderRadius: 12,
+                    background: idx === 0 ? "#18181b" : bg,
+                    border: "2px solid #18181b",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     flexShrink: 0,
                   }}
                 >
-                  <i className={`bi ${icon}`} style={{ fontSize: "1.35rem", color }} />
+                  <i className={`bi ${icon}`} style={{ fontSize: "1.35rem", color: idx === 0 ? "#fde047" : color }} />
                 </div>
                 <div>
-                  <div className="text-muted" style={{ fontSize: "0.76rem", fontWeight: 600 }}>
+                  <div style={{ fontSize: "0.74rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", color: "#18181b" }}>
                     {label}
                   </div>
                   <div
                     style={{
                       fontFamily: "Plus Jakarta Sans, sans-serif",
-                      fontSize: "1.8rem",
+                      fontSize: "1.85rem",
                       fontWeight: 800,
-                      color,
+                      color: "#18181b",
                       lineHeight: 1.2,
                     }}
                   >

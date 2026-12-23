@@ -20,22 +20,36 @@ const errorMiddleware = require("./middleware/error.middleware");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+if (!process.env.JWT_SECRET) {
+  console.warn("⚠️  WARNING: JWT_SECRET is not set in environment variables.");
+}
+
+// Required behind reverse proxies (Render, Railway, Vercel, Nginx) for rate limiting & IP detection
+app.set("trust proxy", 1);
+
 app.use(helmet());
 app.use(compression());
 app.use(cookieParser());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
+
+const envOrigins = (process.env.CLIENT_URL || "")
+  .split(",")
+  .map((o) => o.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
 const allowedOrigins = [
-  process.env.CLIENT_URL,
+  ...envOrigins,
   "http://localhost:3000",
   "http://localhost:3001",
   "http://localhost:3002",
-].filter(Boolean);
+];
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      const normalized = origin ? origin.replace(/\/$/, "") : origin;
+      if (!normalized || allowedOrigins.includes(normalized)) {
         callback(null, true);
       } else {
         callback(new Error("Not allowed by CORS"));

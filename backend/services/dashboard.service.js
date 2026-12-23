@@ -21,26 +21,34 @@ const getStats = async () => {
 
 // Public stats for homepage — no auth required
 const getPublicStats = async () => {
-  const [booksRes, donationsRes] = await Promise.all([
+  const [booksRes, donationsRes, profilesRes] = await Promise.all([
     supabase.from("books").select("id, donor, university", { count: "exact" }),
     supabase
       .from("donations")
       .select("donor_name, donor_university")
       .eq("status", "Approved"),
+    supabase.from("profiles").select("full_name, university"),
   ]);
 
   const books = booksRes.data || [];
   const donations = donationsRes.data || [];
+  const profiles = profilesRes.data || [];
 
-  // Unique donors (plain Set, no TypeScript generics)
+  const add = (set, value) => {
+    if (value && String(value).trim()) set.add(String(value).trim().toLowerCase());
+  };
+
+  // Unique donors: registered users + donors recorded on books/donations
   const donorSet = new Set();
-  books.forEach(function(b) { if (b.donor) donorSet.add(b.donor.trim().toLowerCase()); });
-  donations.forEach(function(d) { if (d.donor_name) donorSet.add(d.donor_name.trim().toLowerCase()); });
+  profiles.forEach((p) => add(donorSet, p.full_name));
+  books.forEach((b) => add(donorSet, b.donor));
+  donations.forEach((d) => add(donorSet, d.donor_name));
 
-  // Unique universities
+  // Unique universities: registered users + books + approved donations
   const uniSet = new Set();
-  books.forEach(function(b) { if (b.university) uniSet.add(b.university.trim().toLowerCase()); });
-  donations.forEach(function(d) { if (d.donor_university) uniSet.add(d.donor_university.trim().toLowerCase()); });
+  profiles.forEach((p) => add(uniSet, p.university));
+  books.forEach((b) => add(uniSet, b.university));
+  donations.forEach((d) => add(uniSet, d.donor_university));
 
   return {
     totalBooks: booksRes.count != null ? booksRes.count : books.length,

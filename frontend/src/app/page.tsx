@@ -1,67 +1,45 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import BookCard from "@/components/BookCard";
 import BookDetailModal from "@/components/BookDetailModal";
 import { api } from "@/lib/api";
-import { CATEGORIES, FALLBACK_BOOKS } from "@/lib/books-data";
+import { FALLBACK_BOOKS } from "@/lib/books-data";
 import type { Book } from "@/lib/types";
 
-const TESTIMONIALS = [
+const WORKFLOW_ITEMS = [
   {
-    name: "Raka Aditya",
-    role: "Mhs. Informatika, UGM",
-    text: "BukuBagi benar-benar membantu saya mendapatkan buku algoritma yang mahal. Proses donasi sangat mudah.",
-    color: "#7C3AED",
-    initials: "RA",
+    step: "01",
+    actor: "Penerima",
+    title: "Telusuri katalog berdasarkan bidang studi",
+    detail: "Filter buku menurut kategori, kondisi fisik, atau judul yang sedang dicari untuk perkuliahan.",
   },
   {
-    name: "Sari Indah Permata",
-    role: "Mhs. Matematika, UNY",
-    text: "Platform yang sangat memudahkan untuk berdonasi buku ke adik tingkat. Sangat direkomendasikan.",
-    color: "#0891B2",
-    initials: "SI",
+    step: "02",
+    actor: "Pendonor",
+    title: "Isi formulir donasi dan unggah foto buku",
+    detail: "Cantumkan judul, penulis, kategori, kondisi buku, dan foto asli agar calon penerima yakin.",
   },
   {
-    name: "Budi Wijaya",
-    role: "Alumni Teknik Informatika, UII",
-    text: "Setelah lulus, saya donasikan semua buku kuliah di sini. Senang bisa membantu sesama mahasiswa.",
-    color: "#059669",
-    initials: "BW",
-  },
-];
-
-const STEPS = [
-  {
-    num: "01",
-    icon: "bi-search",
-    iconBg: "#eff6ff",
-    iconColor: "#2563eb",
-    title: "Jelajahi Katalog",
-    desc: "Temukan buku akademik yang Anda butuhkan menggunakan filter kategori, kondisi, dan pencarian.",
+    step: "03",
+    actor: "Admin",
+    title: "Verifikasi kelayakan dalam 1x24 jam",
+    detail: "Tim admin memeriksa kelengkapan data dan foto sebelum buku dipublikasikan ke katalog.",
   },
   {
-    num: "02",
-    icon: "bi-box-seam",
-    iconBg: "#fef9c3",
-    iconColor: "#ca8a04",
-    title: "Donasikan Buku",
-    desc: "Isi formulir donasi, upload foto buku, dan kirimkan. Admin akan memverifikasi dalam 24 jam.",
-  },
-  {
-    num: "03",
-    icon: "bi-people",
-    iconBg: "#f0fdf4",
-    iconColor: "#16a34a",
-    title: "Bantu Sesama",
-    desc: "Buku yang telah diverifikasi langsung masuk ke katalog dan siap diakses oleh mahasiswa lain.",
+    step: "04",
+    actor: "Katalog",
+    title: "Buku siap diakses mahasiswa lain",
+    detail: "Buku yang lolos verifikasi langsung muncul di halaman katalog dan dapat dilihat detailnya.",
   },
 ];
 
 export default function HomePage() {
-  const [books, setBooks] = useState<Book[]>(FALLBACK_BOOKS);
+  const [books, setBooks] = useState<Book[]>([]);
+  const [booksLoading, setBooksLoading] = useState(true);
+  const [usingFallback, setUsingFallback] = useState(false);
   const [filter, setFilter] = useState("Semua");
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [stats, setStats] = useState<{
@@ -73,260 +51,283 @@ export default function HomePage() {
   useEffect(() => {
     api.books
       .list({ limit: "12" })
-      .then((data) => { if (Array.isArray(data) && data.length > 0) setBooks(data); })
-      .catch(() => setBooks(FALLBACK_BOOKS));
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setBooks(data);
+          setUsingFallback(false);
+        } else {
+          setBooks([]);
+          setUsingFallback(false);
+        }
+      })
+      .catch(() => {
+        setBooks(FALLBACK_BOOKS);
+        setUsingFallback(true);
+      })
+      .finally(() => setBooksLoading(false));
 
-    api.dashboard.publicStats()
+    api.dashboard
+      .publicStats()
       .then(setStats)
-      .catch(() => {}); // silently ignore — no stats shown if unavailable
+      .catch(() => {});
   }, []);
 
   const visible = filter === "Semua" ? books : books.filter((b) => b.category === filter);
 
+  // Category chips are derived from the loaded books so they always match
+  // the categories that actually exist in the database.
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    books.forEach((b) => {
+      if (b.category) set.add(b.category);
+    });
+    if (set.size === 0) FALLBACK_BOOKS.forEach((b) => b.category && set.add(b.category));
+    return ["Semua", ...Array.from(set).sort()];
+  }, [books]);
+
   return (
-    <>
-      {/* ── HERO ── */}
+    <main>
+      {/* Hero */}
       <section className="hero-section">
         <div className="container">
-          <div className="row align-items-center g-5">
+          <div className="row align-items-center g-4 g-lg-5">
             <div className="col-lg-6">
-              <div className="hero-badge">
-                <i className="bi bi-patch-check-fill" />
-                Platform Donasi Buku Mahasiswa #1
-              </div>
               <h1 className="hero-title">
                 Bagikan <span className="highlight">Ilmu</span>,<br />
                 Bantu Sesama Mahasiswa
               </h1>
               <p className="hero-desc">
                 BukuBagi menghubungkan mahasiswa yang ingin mendonasikan buku
-                akademik dengan yang membutuhkan. Gratis, mudah, dan berdampak nyata.
+                akademik dengan rekan kuliah yang membutuhkan referensi belajar.
               </p>
               <div className="d-flex gap-3 flex-wrap">
                 <Link href="/books" className="btn-hero-primary">
-                  <i className="bi bi-collection" /> Jelajahi Buku
+                  <i className="bi bi-collection" aria-hidden="true" />
+                  <span>Lihat Katalog Buku</span>
                 </Link>
                 <Link href="/donate" className="btn-hero-outline">
-                  <i className="bi bi-box-seam" /> Donasi Sekarang
+                  <i className="bi bi-box-seam" aria-hidden="true" />
+                  <span>Donasikan Buku</span>
                 </Link>
               </div>
-              {/* Trust row */}
-              <div className="d-flex align-items-center gap-3 mt-4 flex-wrap">
-                <div className="d-flex align-items-center gap-1">
-                  {["#7C3AED","#0891B2","#059669","#d97706"].map((c, i) => (
-                    <div key={i} style={{
-                      width: 30, height: 30, borderRadius: "50%",
-                      background: c, border: "2px solid #fff",
-                      marginLeft: i > 0 ? -8 : 0, zIndex: 4 - i,
-                      position: "relative",
-                    }} />
-                  ))}
-                </div>
-                <div style={{ fontSize: "0.8rem", color: "var(--muted)", lineHeight: 1.4 }}>
-                  <strong style={{ color: "var(--dark)" }}>
-                    {stats ? `${stats.totalDonors}` : "—"}
-                  </strong>{" "}pendonor aktif terdaftar
-                </div>
-              </div>
+
+              {stats && (
+                <p className="mt-4 mb-0" style={{ fontSize: "0.86rem", color: "var(--muted)", fontWeight: 500 }}>
+                  Saat ini tercatat{" "}
+                  <strong style={{ color: "var(--ink)" }}>{stats.totalBooks} buku</strong> dari{" "}
+                  <strong style={{ color: "var(--ink)" }}>{stats.totalDonors} pendonor</strong> di{" "}
+                  <strong style={{ color: "var(--ink)" }}>{stats.totalUniversities} kampus</strong>.
+                </p>
+              )}
             </div>
 
-            {/* Hero visual */}
             <div className="col-lg-6">
               <div className="hero-visual-wrap">
-                <div className="hero-visual-card">
-                  <div className="hero-visual-top">
-                    <Image
-                      src="/logo.svg"
-                      alt="BukuBagi Logo"
-                      width={100}
-                      height={100}
-                      style={{ filter: "drop-shadow(0 0 16px rgba(255,255,255,0.4))" }}
-                    />
-                  </div>
-                  <div className="hero-visual-body">
-                    <div className="hero-visual-title">BukuBagi Platform</div>
-                    <div className="hero-visual-sub">Donasi buku akademik untuk mahasiswa</div>
-                    <div className="mt-3 d-flex gap-2">
-                      <span className="badge bg-primary" style={{ fontSize: "0.7rem" }}>Gratis</span>
-                      <span className="badge bg-success" style={{ fontSize: "0.7rem" }}>Terverifikasi</span>
-                      {stats && (
-                        <span className="badge bg-warning text-dark" style={{ fontSize: "0.7rem" }}>
-                          {stats.totalUniversities} Kampus
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                {/* Float cards */}
-                <div className="hero-float-card fc1">
-                  <div className="hero-float-icon" style={{ background: "#eff6ff" }}>
-                    <i className="bi bi-journals" style={{ color: "#2563eb" }} />
-                  </div>
-                  <div>
-                    <div className="hero-float-num">
-                      {stats ? stats.totalBooks : "—"}
-                    </div>
-                    <div className="hero-float-lab">Buku Tersedia</div>
-                  </div>
-                </div>
-                <div className="hero-float-card fc2">
-                  <div className="hero-float-icon" style={{ background: "#f0fdf4" }}>
-                    <i className="bi bi-building" style={{ color: "#16a34a" }} />
-                  </div>
-                  <div>
-                    <div className="hero-float-num">
-                      {stats ? stats.totalUniversities : "—"}
-                    </div>
-                    <div className="hero-float-lab">Universitas</div>
-                  </div>
-                </div>
+                <Image
+                  src="/logo-bukubagi.jpg"
+                  alt="BukuBagi, platform donasi buku akademik"
+                  width={440}
+                  height={440}
+                  priority
+                  fetchPriority="high"
+                  style={{
+                    width: "100%",
+                    maxWidth: 440,
+                    height: "auto",
+                    objectFit: "contain",
+                  }}
+                />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── STATS ── */}
+      {/* Live Stats (only shown when real API data is available) */}
       {stats && (
-        <section className="stats-section">
+        <section className="stats-section" aria-label="Ringkasan data katalog">
           <div className="container">
-            <div className="row g-4 text-center justify-content-center">
-              <div className="col-6 col-md-4">
-                <div className="mb-2">
-                  <i className="bi bi-journals" style={{ fontSize: "1.4rem", color: "#2563eb" }} />
+            <div className="row g-3 g-md-4 justify-content-center">
+              <div className="col-12 col-sm-4">
+                <div className="stat-card-brutal is-yellow">
+                  <div className="stat-num">{stats.totalBooks}</div>
+                  <div className="stat-label">Buku di Katalog</div>
                 </div>
-                <div className="stat-num" style={{ color: "#2563eb" }}>{stats.totalBooks}</div>
-                <div className="stat-label">Buku di Katalog</div>
               </div>
-              <div className="col-6 col-md-4">
-                <div className="mb-2">
-                  <i className="bi bi-heart" style={{ fontSize: "1.4rem", color: "#d97706" }} />
+              <div className="col-6 col-sm-4">
+                <div className="stat-card-brutal">
+                  <div className="stat-num">{stats.totalDonors}</div>
+                  <div className="stat-label">Pendonor Terdaftar</div>
                 </div>
-                <div className="stat-num" style={{ color: "#d97706" }}>{stats.totalDonors}</div>
-                <div className="stat-label">Pendonor Aktif</div>
               </div>
-              <div className="col-6 col-md-4">
-                <div className="mb-2">
-                  <i className="bi bi-building" style={{ fontSize: "1.4rem", color: "#059669" }} />
+              <div className="col-6 col-sm-4">
+                <div className="stat-card-brutal">
+                  <div className="stat-num">{stats.totalUniversities}</div>
+                  <div className="stat-label">Universitas</div>
                 </div>
-                <div className="stat-num" style={{ color: "#059669" }}>{stats.totalUniversities}</div>
-                <div className="stat-label">Universitas Bergabung</div>
               </div>
             </div>
           </div>
         </section>
       )}
 
-      {/* ── FEATURED BOOKS ── */}
+      {/* Featured Books */}
       <section className="books-section" id="featuredBooks">
         <div className="container">
-          <div className="section-header">
-            <div className="section-eyebrow">Katalog Buku</div>
-            <h2 className="section-title">Buku Akademik Tersedia</h2>
-            <p className="section-sub">
-              Data langsung dari database. Temukan buku yang Anda butuhkan.
-            </p>
+          <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+              <h2 className="section-title mb-1">Buku Akademik Tersedia</h2>
+              <p className="section-sub mb-0 text-start" style={{ margin: 0 }}>
+                Pilih bidang studi untuk menyaring koleksi buku yang siap diakses.
+              </p>
+            </div>
+            <Link href="/books" className="btn-nav-login">
+              <span>Semua Katalog</span>
+            </Link>
           </div>
-          <div className="d-flex flex-wrap gap-2 justify-content-center mb-4">
-            {CATEGORIES.map((cat) => (
+
+          <div className="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Filter kategori buku">
+            {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
-                className={`btn btn-sm rounded-pill px-3 ${filter === cat ? "btn-primary" : "btn-outline-secondary"}`}
-                style={{ fontSize: "0.8rem", fontWeight: 600 }}
+                className={`filter-chip ${filter === cat ? "is-active" : ""}`}
                 onClick={() => setFilter(cat)}
+                aria-pressed={filter === cat}
               >
                 {cat}
               </button>
             ))}
           </div>
-          <div className="row g-3">
-            {visible.slice(0, 12).map((book) => (
-              <BookCard key={book.id} book={book} onDetail={setSelectedBook} />
-            ))}
-          </div>
-          <div className="text-center mt-4">
-            <Link href="/books" className="btn btn-outline-primary rounded-pill px-4" style={{ fontWeight: 600 }}>
-              Lihat Semua Buku <i className="bi bi-arrow-right ms-1" />
-            </Link>
-          </div>
+
+          {usingFallback && (
+            <div className="alert alert-warning mb-4" role="status">
+              <i className="bi bi-info-circle me-2" aria-hidden="true" />
+              Server katalog sedang tidak terjangkau. Menampilkan daftar buku contoh lokal.
+            </div>
+          )}
+
+          {booksLoading ? (
+            <div className="loading-block">
+              <div className="spinner-ring" aria-hidden="true" />
+              <span>Memuat katalog buku...</span>
+            </div>
+          ) : visible.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-state-icon">
+                <i className="bi bi-journal-x" aria-hidden="true" />
+              </div>
+              <div className="empty-state-title">Belum Ada Buku di Kategori {filter}</div>
+              <div className="empty-state-sub">
+                Coba pilih kategori lain atau donasikan buku pertama untuk kategori ini.
+              </div>
+              <div className="d-flex gap-2 justify-content-center flex-wrap">
+                <button
+                  type="button"
+                  className="btn-nav-login"
+                  onClick={() => setFilter("Semua")}
+                >
+                  Tampilkan Semua
+                </button>
+                <Link href="/donate" className="btn-nav-primary">
+                  Donasikan Buku
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="row g-3">
+              {visible.slice(0, 12).map((book) => (
+                <BookCard key={book.id} book={book} onDetail={setSelectedBook} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* ── HOW IT WORKS ── */}
+      {/* Workflow (2-column editorial ledger) */}
       <section className="how-section" id="howItWorks">
         <div className="container">
-          <div className="section-header">
-            <div className="section-eyebrow">Cara Kerja</div>
-            <h2 className="section-title">Mudah dalam 3 Langkah</h2>
-          </div>
-          <div className="row g-4">
-            {STEPS.map((s) => (
-              <div className="col-md-4" key={s.num}>
-                <div className="step-card">
-                  <span className="step-num">Langkah {s.num}</span>
-                  <div className="step-icon-wrap" style={{ background: s.iconBg }}>
-                    <i className={`bi ${s.icon}`} style={{ color: s.iconColor, fontSize: "1.7rem" }} />
+          <div className="row g-4 g-lg-5 align-items-start">
+            <div className="col-lg-5">
+              <h2 className="section-title mb-3">Alur Donasi dan Akses Buku</h2>
+              <p className="mb-4" style={{ color: "var(--muted)", lineHeight: 1.7 }}>
+                Setiap buku melewati pemeriksaan admin agar kondisi dan informasinya
+                sesuai sebelum tampil di katalog publik.
+              </p>
+              <div className="d-flex flex-column gap-3">
+                <div className="role-summary-box">
+                  <div className="fw-bold mb-1" style={{ color: "var(--ink)" }}>
+                    Untuk Penerima
                   </div>
-                  <h3 className="step-title">{s.title}</h3>
-                  <p className="step-desc mb-0">{s.desc}</p>
+                  <p className="mb-0" style={{ fontSize: "0.86rem", color: "var(--muted)" }}>
+                    Cari judul atau mata kuliah di katalog, periksa kondisi fisik buku,
+                    lalu hubungi pendonor sesuai informasi yang tertera.
+                  </p>
+                </div>
+                <div className="role-summary-box is-warm">
+                  <div className="fw-bold mb-1" style={{ color: "var(--ink)" }}>
+                    Untuk Pendonor
+                  </div>
+                  <p className="mb-0" style={{ fontSize: "0.86rem", color: "var(--muted)" }}>
+                    Masuk ke akun Anda, unggah foto sampul buku, dan pantau status
+                    verifikasi langsung dari halaman profil.
+                  </p>
                 </div>
               </div>
-            ))}
+            </div>
+
+            <div className="col-lg-7">
+              <div className="workflow-ledger">
+                {WORKFLOW_ITEMS.map((item) => (
+                  <div className="workflow-row" key={item.step}>
+                    <div className="workflow-num">{item.step}</div>
+                    <div className="flex-grow-1">
+                      <div className="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                        <span className="workflow-actor">{item.actor}</span>
+                        <h3 className="workflow-title mb-0">{item.title}</h3>
+                      </div>
+                      <p className="workflow-desc mb-0">{item.detail}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── TESTIMONIALS ── */}
-      <section className="testi-section">
-        <div className="container">
-          <div className="section-header">
-            <div className="section-eyebrow">Testimoni</div>
-            <h2 className="section-title">Kata Mereka tentang BukuBagi</h2>
-          </div>
-          <div className="row g-4">
-            {TESTIMONIALS.map((t) => (
-              <div className="col-md-4" key={t.name}>
-                <div className="testi-card">
-                  <div className="testi-stars">★★★★★</div>
-                  <p className="testi-quote">&ldquo;{t.text}&rdquo;</p>
-                  <div className="d-flex align-items-center gap-2 mt-auto">
-                    <div className="testi-avatar" style={{ background: t.color }}>
-                      {t.initials}
-                    </div>
-                    <div>
-                      <div className="testi-name">{t.name}</div>
-                      <div className="testi-role">{t.role}</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── CTA ── */}
+      {/* Final CTA */}
       <section className="cta-section">
-        <div className="container text-center position-relative">
-          <div className="mb-3">
-            <i className="bi bi-mortarboard-fill" style={{ fontSize: "2.5rem", color: "rgba(255,255,255,0.6)" }} />
+        <div className="container">
+          <div className="cta-box">
+            <div className="row align-items-center g-4">
+              <div className="col-lg-8">
+                <h2 className="cta-title mb-2">Punya buku kuliah yang sudah selesai dipakai?</h2>
+                <p className="cta-sub mb-0">
+                  Daftarkan buku Anda melalui formulir donasi agar bisa dimanfaatkan mahasiswa lain.
+                </p>
+              </div>
+              <div className="col-lg-4 d-flex gap-2 flex-wrap justify-content-lg-end">
+                <Link href="/donate" className="btn-hero-primary" style={{ background: "var(--yellow)" }}>
+                  <i className="bi bi-box-seam" aria-hidden="true" />
+                  <span>Donasikan Buku</span>
+                </Link>
+                <Link href="/register" className="btn-hero-outline">
+                  <span>Daftar Akun</span>
+                </Link>
+              </div>
+            </div>
           </div>
-          <h2 className="cta-title">Bagikan Ilmu Melalui Buku</h2>
-          <p className="cta-sub">Bergabung bersama ribuan mahasiswa Indonesia. Gratis selamanya.</p>
-          <Link href="/register" className="btn-hero-primary">
-            <i className="bi bi-person-plus" /> Daftar Gratis Sekarang
-          </Link>
         </div>
       </section>
 
-      {/* ── BOOK DETAIL MODAL ── */}
+      {/* Book Detail Modal */}
       {selectedBook && (
         <BookDetailModal
           book={selectedBook}
           onClose={() => setSelectedBook(null)}
         />
       )}
-    </>
+    </main>
   );
 }

@@ -2,6 +2,14 @@
 .env
 .env.local
 .env.production
+.env*.local
+
+# Deployment metadata
+.vercel/
+.vercelignore
+
+# Local agent/tooling artifacts
+.agent/
 
 # OS
 .DS_Store

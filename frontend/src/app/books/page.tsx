@@ -1,29 +1,49 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import BookCard from "@/components/BookCard";
 import BookDetailModal from "@/components/BookDetailModal";
 import { api } from "@/lib/api";
 import { FALLBACK_BOOKS } from "@/lib/books-data";
 import type { Book } from "@/lib/types";
 
-const CATEGORIES = [
-  "",
-  "Informatika",
-  "Matematika",
-  "Artificial Intelligence",
-  "Data Science",
-  "Ekonomi",
-];
+function BooksContent() {
+  const searchParams = useSearchParams();
+  const initialCategory = searchParams.get("category") ?? "";
 
-export default function BooksPage() {
-  const [books, setBooks] = useState<Book[]>(FALLBACK_BOOKS);
+  const [books, setBooks] = useState<Book[]>([]);
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const category = selectedCategory ?? initialCategory;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
+  const [availableCategories, setAvailableCategories] = useState<string[]>([]);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Category list is loaded once from an unfiltered query so the dropdown
+  // keeps showing every option even while a category filter is active.
+  useEffect(() => {
+    let cancelled = false;
+    api.books
+      .list()
+      .then((data) => {
+        if (cancelled || !Array.isArray(data)) return;
+        setAvailableCategories(
+          Array.from(new Set(data.map((b) => b.category).filter(Boolean))).sort(),
+        );
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setAvailableCategories(
+          Array.from(new Set(FALLBACK_BOOKS.map((b) => b.category).filter(Boolean))).sort(),
+        );
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Debounced fetch — waits 400ms after user stops typing before hitting API
   useEffect(() => {
@@ -37,12 +57,20 @@ export default function BooksPage() {
           ...(category ? { category } : {}),
         })
         .then((data) => {
-          if (Array.isArray(data) && data.length > 0) setBooks(data);
-          else setBooks(FALLBACK_BOOKS);
+          setBooks(Array.isArray(data) ? data : []);
         })
         .catch(() => {
-          setBooks(FALLBACK_BOOKS);
-          setError("Backend tidak tersedia — menampilkan data cadangan.");
+          const q = search.trim().toLowerCase();
+          const filtered = FALLBACK_BOOKS.filter((b) => {
+            const matchCat = !category || b.category === category;
+            const matchQuery =
+              !q ||
+              b.title.toLowerCase().includes(q) ||
+              b.author.toLowerCase().includes(q);
+            return matchCat && matchQuery;
+          });
+          setBooks(filtered);
+          setError("Backend sedang tidak terjangkau. Menampilkan data contoh lokal.");
         })
         .finally(() => setLoading(false));
     }, 400);
@@ -53,8 +81,8 @@ export default function BooksPage() {
   }, [search, category]);
 
   const displayCategories = useMemo(
-    () => ["", ...new Set([...CATEGORIES.slice(1), ...books.map((b) => b.category)])],
-    [books],
+    () => ["", ...availableCategories],
+    [availableCategories],
   );
 
   return (
@@ -81,7 +109,7 @@ export default function BooksPage() {
               }}
             />
             <input
-              className="form-control ps-4"
+              className="form-control ps-5"
               placeholder="Cari judul atau penulis buku..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -92,7 +120,7 @@ export default function BooksPage() {
           <select
             className="form-select"
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            onChange={(e) => setSelectedCategory(e.target.value)}
           >
             {displayCategories.map((cat) => (
               <option key={cat || "all"} value={cat}>
@@ -136,7 +164,7 @@ export default function BooksPage() {
           >
             Menampilkan {books.length} buku
             {search && <> untuk &ldquo;{search}&rdquo;</>}
-            {category && <> — kategori {category}</>}
+            {category && <> untuk kategori {category}</>}
           </div>
           <div className="row g-3">
             {books.map((book) => (
@@ -158,5 +186,22 @@ export default function BooksPage() {
         />
       )}
     </div>
+  );
+}
+
+export default function BooksPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="container py-5">
+          <div className="loading-block">
+            <div className="spinner-ring" />
+            <span>Memuat katalog...</span>
+          </div>
+        </div>
+      }
+    >
+      <BooksContent />
+    </Suspense>
   );
 }

@@ -40,8 +40,18 @@ const listBooks = async (filters = {}) => {
   if (filters.category) query = query.eq("category", filters.category);
   if (filters.condition) query = query.eq("condition", filters.condition);
   if (filters.status) query = query.eq("status", filters.status);
-  if (filters.search) query = query.ilike("title", `%${filters.search}%`);
-  if (filters.limit) query = query.limit(parseInt(filters.limit, 10));
+  if (filters.search) {
+    const safeSearch = String(filters.search).replace(/[,()]/g, " ").trim();
+    if (safeSearch) {
+      query = query.or(
+        `title.ilike.%${safeSearch}%,author.ilike.%${safeSearch}%`,
+      );
+    }
+  }
+  if (filters.limit) {
+    const limit = parseInt(filters.limit, 10);
+    if (!Number.isNaN(limit) && limit > 0) query = query.limit(limit);
+  }
   const { data, error } = await query;
   if (error) throw error;
   return data;
@@ -102,16 +112,35 @@ const createBook = async (payload, file = null) => {
   return data;
 };
 
+const ALLOWED_BOOK_FIELDS = [
+  "title",
+  "author",
+  "category",
+  "condition",
+  "description",
+  "status",
+  "donor",
+  "university",
+  "cover_color",
+  "image_url",
+];
+
 const updateBook = async (id, updates, file = null) => {
-  // Upload gambar baru jika ada
-  if (file) {
-    updates.image_url = await uploadImage(file, "books");
+  const clean = {};
+  for (const key of ALLOWED_BOOK_FIELDS) {
+    if (updates[key] !== undefined) {
+      clean[key] = updates[key];
+    }
   }
 
-  // Strip undefined values
-  const clean = Object.fromEntries(
-    Object.entries(updates).filter(([, v]) => v !== undefined),
-  );
+  // Upload gambar baru jika ada
+  if (file) {
+    clean.image_url = await uploadImage(file, "books");
+  }
+
+  if (Object.keys(clean).length === 0) {
+    throw new Error("Tidak ada data yang diperbarui");
+  }
 
   const { data, error } = await supabase
     .from("books")

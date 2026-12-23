@@ -1,0 +1,31 @@
+id,judul,penulis,kategori,kondisi,saran_nama_file_foto
+1,Algoritma dan Struktur Data,Seymour Lipschutz,Teknik Informatika,Baik,algoritma-dan-struktur-data.jpg
+2,Pemrograman Berorientasi Objek,Deitel & Deitel,Teknik Informatika,Sangat Baik,pemrograman-berorientasi-objek.jpg
+3,Jaringan Komputer,Andrew S. Tanenbaum,Teknik Informatika,Baik,jaringan-komputer.jpg
+4,Basis Data,Ramez Elmasri,Teknik Informatika,Cukup Baik,basis-data.jpg
+5,Rekayasa Perangkat Lunak,Roger Pressman,Teknik Informatika,Baik,rekayasa-perangkat-lunak.jpg
+6,Kecerdasan Buatan,Stuart Russell,Teknik Informatika,Sangat Baik,kecerdasan-buatan.jpg
+7,Anatomi Klinis Dasar,Richard S. Snell,Kedokteran,Sangat Baik,anatomi-klinis-dasar.jpg
+8,Fisiologi Kedokteran Guyton & Hall,Arthur C. Guyton,Kedokteran,Baik,fisiologi-kedokteran-guyton-hall.jpg
+9,Farmakologi Dasar Klinik,Bertram G. Katzung,Kedokteran,Baik,farmakologi-dasar-klinik.jpg
+10,Patologi Robbins,Vinay Kumar,Kedokteran,Cukup Baik,patologi-robbins.jpg
+11,Ilmu Kesehatan Anak Nelson,Richard E. Behrman,Kedokteran,Sangat Baik,ilmu-kesehatan-anak-nelson.jpg
+12,Pengantar Ilmu Hukum,Soerjono Soekanto,Hukum,Cukup Baik,pengantar-ilmu-hukum.jpg
+13,Hukum Perdata Indonesia,Subekti,Hukum,Baik,hukum-perdata-indonesia.jpg
+14,Hukum Pidana,Moeljatno,Hukum,Baik,hukum-pidana.jpg
+15,Hukum Tata Negara Indonesia,Jimly Asshiddiqie,Hukum,Sangat Baik,hukum-tata-negara-indonesia.jpg
+16,Pengantar Ekonomi Mikro,N. Gregory Mankiw,Ekonomi & Bisnis,Baik,pengantar-ekonomi-mikro.jpg
+17,Manajemen Keuangan,Eugene F. Brigham,Ekonomi & Bisnis,Sangat Baik,manajemen-keuangan.jpg
+18,Akuntansi Keuangan Menengah,Donald E. Kieso,Ekonomi & Bisnis,Baik,akuntansi-keuangan-menengah.jpg
+19,Manajemen Strategik,Fred R. David,Ekonomi & Bisnis,Cukup Baik,manajemen-strategik.jpg
+20,Psikologi Umum,Sarlito Wirawan Sarwono,Psikologi,Sangat Baik,psikologi-umum.jpg
+21,Psikologi Perkembangan,John W. Santrock,Psikologi,Baik,psikologi-perkembangan.jpg
+22,Psikologi Sosial,Robert A. Baron,Psikologi,Baik,psikologi-sosial.jpg
+23,Teori Komunikasi,Stephen W. Littlejohn,Ilmu Komunikasi,Baik,teori-komunikasi.jpg
+24,Komunikasi Massa,Denis McQuail,Ilmu Komunikasi,Sangat Baik,komunikasi-massa.jpg
+25,Dasar-Dasar Agronomi,Ir. Adiwilaga,Pertanian,Cukup Baik,dasar-dasar-agronomi.jpg
+26,Ilmu Tanah,Notohadiprawiro,Pertanian,Baik,ilmu-tanah.jpg
+27,Farmakognosi,Depkes RI,Farmasi,Baik,farmakognosi.jpg
+28,Kimia Medisinal,Siswandono,Farmasi,Sangat Baik,kimia-medisinal.jpg
+29,Psikologi Pendidikan,Nana Syaodih Sukmadinata,Pendidikan,Baik,psikologi-pendidikan.jpg
+30,Strategi Belajar Mengajar,W. Gulo,Pendidikan,Cukup Baik,strategi-belajar-mengajar.jpg

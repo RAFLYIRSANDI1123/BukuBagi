@@ -13,6 +13,7 @@ interface Donation {
   book_category: string;
   condition: string;
   status: string;
+  reject_reason?: string;
   created_at: string;
 }
 
@@ -43,7 +44,15 @@ export default function ProfilePage() {
       .finally(() => setDonLoading(false));
   }, [user]);
 
-  useEffect(() => { loadDonations(); }, [loadDonations]);
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) loadDonations();
+    });
+    return () => {
+      active = false;
+    };
+  }, [loadDonations]);
 
   if (loading || !user) {
     return (
@@ -77,7 +86,7 @@ export default function ProfilePage() {
               fontWeight: 800, fontSize: "1.35rem",
               color: "var(--dark)", margin: 0, letterSpacing: "-0.02em",
             }}>
-              {user.full_name || user.name || "—"}
+              {user.full_name || user.name || "Pengguna"}
             </h1>
             <div className="d-flex align-items-center gap-2 mt-1 flex-wrap">
               <span style={{ fontSize: "0.83rem", color: "var(--muted)" }}>
@@ -176,6 +185,11 @@ export default function ProfilePage() {
                       <span className={`badge ${meta.cls}`} style={{ fontSize: "0.7rem" }}>
                         <i className={`bi ${meta.icon} me-1`} />{d.status}
                       </span>
+                      {d.status === "Rejected" && d.reject_reason && (
+                        <div className="text-muted mt-1" style={{ fontSize: "0.72rem" }}>
+                          {d.reject_reason}
+                        </div>
+                      )}
                     </td>
                     <td style={{ fontSize: "0.78rem", whiteSpace: "nowrap" }}>
                       {d.created_at ? new Date(d.created_at).toLocaleDateString("id-ID") : "—"}

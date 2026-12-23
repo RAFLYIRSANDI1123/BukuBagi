@@ -50,6 +50,9 @@ export default function BookDetailModal({ book, onClose }: Props) {
       {/* ── Main Detail Modal ── */}
       <div
         className="modal show d-block"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="book-detail-title"
         tabIndex={-1}
         style={{ background: "rgba(0,0,0,0.55)" }}
         onClick={onClose}
@@ -61,22 +64,25 @@ export default function BookDetailModal({ book, onClose }: Props) {
         >
           <div className="modal-content border-0 rounded-4 overflow-hidden">
 
-            {/* ── Cover / Foto ── */}
+            {/* Cover / Foto */}
             <div
               style={{
                 position: "relative",
                 height: b.image_url ? 260 : 140,
-                background: `linear-gradient(135deg, ${color}33, ${color}88)`,
+                background: `${color}22`,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                cursor: b.image_url ? "zoom-in" : "default",
               }}
-              title={b.image_url ? "Klik foto untuk memperbesar" : undefined}
-              onClick={b.image_url ? (e) => { e.stopPropagation(); setLightbox(true); } : undefined}
             >
               {b.image_url ? (
-                <>
+                <button
+                  type="button"
+                  className="w-100 h-100 border-0 p-0 position-relative bg-transparent"
+                  style={{ cursor: "zoom-in" }}
+                  aria-label={`Perbesar foto ${b.title}`}
+                  onClick={(e) => { e.stopPropagation(); setLightbox(true); }}
+                >
                   <Image
                     src={b.image_url}
                     alt={b.title}
@@ -84,65 +90,63 @@ export default function BookDetailModal({ book, onClose }: Props) {
                     style={{ objectFit: "cover" }}
                     unoptimized
                   />
-                  {/* Zoom hint */}
-                  <div
+                  <span
                     style={{
                       position: "absolute",
                       bottom: "0.6rem",
                       right: "0.6rem",
-                      background: "rgba(0,0,0,0.55)",
+                      background: "rgba(24,24,27,0.82)",
                       borderRadius: 8,
-                      padding: "0.25rem 0.6rem",
-                      display: "flex",
+                      padding: "0.3rem 0.65rem",
+                      display: "inline-flex",
                       alignItems: "center",
                       gap: "0.3rem",
-                      backdropFilter: "blur(4px)",
                     }}
                   >
-                    <i className="bi bi-zoom-in" style={{ color: "#fff", fontSize: "0.8rem" }} />
-                    <span style={{ color: "#fff", fontSize: "0.7rem", fontWeight: 600 }}>
+                    <i className="bi bi-zoom-in" aria-hidden="true" style={{ color: "#fff", fontSize: "0.8rem" }} />
+                    <span style={{ color: "#fff", fontSize: "0.75rem", fontWeight: 600 }}>
                       Perbesar
                     </span>
-                  </div>
-                </>
+                  </span>
+                </button>
               ) : (
                 <i
                   className="bi bi-book-fill"
+                  aria-hidden="true"
                   style={{ fontSize: "3.5rem", color: `${color}99` }}
                 />
               )}
 
-              {/* Close button di pojok kanan atas */}
               <button
                 type="button"
                 style={{
                   position: "absolute",
                   top: "0.6rem",
                   right: "0.6rem",
-                  width: 32,
-                  height: 32,
+                  width: 44,
+                  height: 44,
                   borderRadius: "50%",
-                  background: "rgba(0,0,0,0.45)",
-                  border: "none",
+                  background: "rgba(24,24,27,0.82)",
+                  border: "2px solid #fff",
                   color: "#fff",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   cursor: "pointer",
-                  backdropFilter: "blur(4px)",
-                  fontSize: "1rem",
+                  fontSize: "1.1rem",
                   zIndex: 2,
                 }}
                 onClick={(e) => { e.stopPropagation(); onClose(); }}
-                aria-label="Tutup"
+                aria-label="Tutup detail buku"
               >
-                <i className="bi bi-x" />
+                <i className="bi bi-x" aria-hidden="true" />
               </button>
             </div>
 
-            {/* ── Body ── */}
+            {/* Body */}
             <div className="modal-body p-4">
               <h5
+                id="book-detail-title"
                 className="fw-bold mb-1"
                 style={{ fontFamily: "Plus Jakarta Sans, sans-serif", letterSpacing: "-0.015em", lineHeight: 1.3 }}
               >

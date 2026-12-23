@@ -1,4 +1,5 @@
 const supabase = require("../config/supabase");
+const { uploadImage } = require("./books.service");
 
 const listDonations = async (filters = {}) => {
   let query = supabase
@@ -13,22 +14,18 @@ const listDonations = async (filters = {}) => {
 };
 
 const createDonation = async (formData, user, file = null) => {
+  if (
+    !formData.bookTitle ||
+    !formData.bookAuthor ||
+    !formData.bookCategory ||
+    !formData.condition
+  ) {
+    throw new Error("Judul, penulis, kategori, dan kondisi buku wajib diisi");
+  }
+
   let imageUrl = null;
   if (file) {
-    // Multer stores the original filename in file.originalname (not file.name)
-    const ext = file.originalname ? file.originalname.split(".").pop() : "jpg";
-    const fileName = `${user.id}/${Date.now()}.${ext}`;
-    const { error: uploadError } = await supabase.storage
-      .from("book-covers")
-      .upload(fileName, file.buffer, {
-        contentType: file.mimetype,
-        upsert: true,
-      });
-    if (uploadError) throw uploadError;
-    const { data: publicData } = supabase.storage
-      .from("book-covers")
-      .getPublicUrl(fileName);
-    imageUrl = publicData.publicUrl;
+    imageUrl = await uploadImage(file, user.id);
   }
 
   const payload = {
@@ -67,18 +64,23 @@ const approveDonation = async (id) => {
     .single();
 
   if (fetchError || !donation) throw new Error("Donasi tidak ditemukan");
+  if (donation.status !== "Pending") {
+    throw new Error(`Donasi sudah berstatus ${donation.status}`);
+  }
 
   // Insert a book record from the approved donation
   // image_url dari donasi ikut masuk ke katalog buku
   const { error: bookError } = await supabase.from("books").insert({
     title: donation.book_title,
-    author: donation.book_author,
-    category: donation.book_category,
-    condition: donation.condition,
+    // Old donations may not carry author/category — never insert NULL
+    // because books.author / books.category are NOT NULL
+    author: donation.book_author || "Tidak diketahui",
+    category: donation.book_category || "Lainnya",
+    condition: donation.condition || "Baik",
     description: donation.description,
     status: "Available",
     donor: donation.donor_name,
-    university: donation.donor_university,
+    university: donation.donor_university || null,
     cover_color: "#2563eb",
     image_url: donation.image_url || null,
   });
@@ -97,6 +99,17 @@ const approveDonation = async (id) => {
 };
 
 const rejectDonation = async (id, reason = "") => {
+  const { data: donation, error: fetchError } = await supabase
+    .from("donations")
+    .select("id, status")
+    .eq("id", id)
+    .single();
+
+  if (fetchError || !donation) throw new Error("Donasi tidak ditemukan");
+  if (donation.status !== "Pending") {
+    throw new Error(`Donasi sudah berstatus ${donation.status}`);
+  }
+
   const { data, error } = await supabase
     .from("donations")
     .update({ status: "Rejected", reject_reason: reason })

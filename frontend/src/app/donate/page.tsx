@@ -1,10 +1,11 @@
 "use client";
 
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { CATEGORIES } from "@/lib/books-data";
 
 export default function DonatePage() {
   const { user, loading } = useAuth();
@@ -16,11 +17,43 @@ export default function DonatePage() {
   // Image preview state
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [categories, setCategories] = useState<string[]>(CATEGORIES);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
+  useEffect(() => {
+    return () => {
+      if (imagePreview) URL.revokeObjectURL(imagePreview);
+    };
+  }, [imagePreview]);
+
+  // Daftar kategori diambil dari katalog agar selalu sama dengan database
+  useEffect(() => {
+    let cancelled = false;
+    api.books
+      .list()
+      .then((data) => {
+        if (cancelled || !Array.isArray(data)) return;
+        const fromApi = data.map((b) => b.category).filter(Boolean) as string[];
+        const merged = Array.from(new Set([...fromApi, ...CATEGORIES]));
+        if (merged.length > 0) setCategories(merged);
+      })
+      .catch(() => {
+        // offline — pakai daftar statis
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0] ?? null;
+    if (file && file.size > 5 * 1024 * 1024) {
+      setError("Ukuran foto maksimal 5 MB.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+    setError("");
     setImageFile(file);
     if (file) {
       const url = URL.createObjectURL(file);
@@ -126,12 +159,9 @@ export default function DonatePage() {
             <label className="form-label" htmlFor="bookCategory">Kategori *</label>
             <select id="bookCategory" name="bookCategory" className="form-select" required>
               <option value="">Pilih kategori</option>
-              <option>Informatika</option>
-              <option>Matematika</option>
-              <option>Artificial Intelligence</option>
-              <option>Data Science</option>
-              <option>Ekonomi</option>
-              <option>Lainnya</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
             </select>
           </div>
 

@@ -13,10 +13,29 @@ const listUsers = async (filters = {}) => {
   return data;
 };
 
+const ALLOWED_ROLES = new Set(["user", "admin"]);
+const ALLOWED_STATUSES = new Set(["active", "inactive"]);
+
 const updateUser = async (id, updates) => {
-  // Strip sensitive fields that should never be updated via this endpoint
-  const { password_hash, ...safeUpdates } = updates;
-  void password_hash; // intentionally excluded
+  const safeUpdates = {};
+  if (updates.full_name !== undefined) safeUpdates.full_name = updates.full_name;
+  if (updates.university !== undefined) safeUpdates.university = updates.university;
+  if (updates.role !== undefined) {
+    if (!ALLOWED_ROLES.has(updates.role)) {
+      throw new Error("Role tidak valid");
+    }
+    safeUpdates.role = updates.role;
+  }
+  if (updates.status !== undefined) {
+    if (!ALLOWED_STATUSES.has(updates.status)) {
+      throw new Error("Status tidak valid");
+    }
+    safeUpdates.status = updates.status;
+  }
+
+  if (Object.keys(safeUpdates).length === 0) {
+    throw new Error("Tidak ada data yang diperbarui");
+  }
 
   const { data, error } = await supabase
     .from("profiles")

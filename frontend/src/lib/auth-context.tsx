@@ -92,7 +92,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    hydrate();
+    // Defer hydration so the initial render isn't immediately replaced by
+    // synchronous setState calls from the auth provider.
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) void hydrate();
+    });
+    return () => {
+      active = false;
+    };
   }, [hydrate]);
 
   const login = useCallback(async (email: string, password: string) => {

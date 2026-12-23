@@ -39,11 +39,21 @@ export default function LoginPage() {
       <div className="auth-card">
         {/* Logo */}
         <div className="auth-logo">
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
-            <Image src="/logo.svg" alt="BukuBagi Logo" width={40} height={40} />
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.6rem" }}>
+            <Image
+              src="/logo-bukubagi.jpg"
+              alt="BukuBagi Logo"
+              width={44}
+              height={44}
+              style={{
+                borderRadius: 10,
+                border: "2px solid #18181b",
+                objectFit: "cover",
+              }}
+            />
             <span style={{
               fontFamily: "Plus Jakarta Sans, sans-serif",
-              fontWeight: 800, fontSize: "1.3rem",
+              fontWeight: 800, fontSize: "1.35rem",
               color: "var(--dark)", letterSpacing: "-0.025em",
             }}>
               Buku<span style={{ color: "var(--primary)" }}>Bagi</span>
@@ -64,54 +74,57 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
             <label className="form-label" htmlFor="email">Email</label>
-            <div className="input-group">
-              <span className="input-group-text" style={{ borderColor: "var(--border2)", background: "var(--bg)" }}>
-                <i className="bi bi-envelope text-muted" />
+            <div className="auth-input-wrap">
+              <span className="auth-input-icon" aria-hidden="true">
+                <i className="bi bi-envelope" />
               </span>
               <input
-                id="email" type="email" className="form-control"
-                value={email} onChange={(e) => setEmail(e.target.value)}
-                placeholder="nama@email.com" required
-                style={{ borderLeft: 0 }}
+                id="email"
+                type="email"
+                className="auth-input-field"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="nama@email.com"
+                autoComplete="email"
+                required
               />
             </div>
           </div>
           <div className="mb-4">
             <label className="form-label" htmlFor="password">Password</label>
-            <div className="input-group">
-              <span className="input-group-text" style={{ borderColor: "var(--border2)", background: "var(--bg)" }}>
-                <i className="bi bi-lock text-muted" />
+            <div className="auth-input-wrap">
+              <span className="auth-input-icon" aria-hidden="true">
+                <i className="bi bi-lock" />
               </span>
               <input
                 id="password"
                 type={showPass ? "text" : "password"}
-                className="form-control"
+                className="auth-input-field"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Masukkan password"
+                autoComplete="current-password"
                 required
-                style={{ borderLeft: 0, borderRight: 0 }}
               />
               <button
                 type="button"
-                className="input-group-text"
+                className="auth-input-toggle"
                 onClick={() => setShowPass(!showPass)}
-                style={{ borderColor: "var(--border2)", background: "var(--bg)", cursor: "pointer" }}
-                tabIndex={-1}
+                aria-label={showPass ? "Sembunyikan password" : "Tampilkan password"}
               >
-                <i className={`bi ${showPass ? "bi-eye-slash" : "bi-eye"} text-muted`} />
+                <i className={`bi ${showPass ? "bi-eye-slash" : "bi-eye"}`} aria-hidden="true" />
               </button>
             </div>
           </div>
           <button
             type="submit"
             className="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2"
-            style={{ fontWeight: 700, borderRadius: 9, padding: "0.65rem" }}
+            style={{ fontWeight: 700, minHeight: 44, padding: "0.65rem" }}
             disabled={submitting}
           >
             {submitting
               ? <><span className="spinner-border spinner-border-sm" /> Memverifikasi...</>
-              : <><i className="bi bi-box-arrow-in-right" /> Masuk ke Akun</>
+              : <><i className="bi bi-box-arrow-in-right" aria-hidden="true" /> Masuk ke Akun</>
             }
           </button>
         </form>

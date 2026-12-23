@@ -17,7 +17,10 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   updated_at  timestamptz DEFAULT now()
 );
 
--- Jika tabel sudah ada tapi belum punya kolom password_hash:
+-- Jika tabel sudah ada tapi belum punya kolom tambahan:
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS full_name text;
+
 ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS password_hash text;
 

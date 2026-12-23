@@ -1,20 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { api } from "@/lib/api";
+import { CATEGORIES } from "@/lib/books-data";
 import type { Book } from "@/lib/types";
 
 /* ─── constants ─────────────────────────────────────────── */
 const STATUS_OPTIONS = ["Available", "Reserved", "Borrowed", "Donated"];
-const CATEGORY_OPTIONS = [
-  "Informatika",
-  "Matematika",
-  "Artificial Intelligence",
-  "Data Science",
-  "Ekonomi",
-  "Lainnya",
-];
 const CONDITION_OPTIONS = ["Sangat Baik", "Baik", "Cukup Baik"];
 
 const STATUS_BADGE: Record<string, string> = {
@@ -28,7 +21,7 @@ const STATUS_BADGE: Record<string, string> = {
 const EMPTY_FORM = {
   title: "",
   author: "",
-  category: "Informatika",
+  category: CATEGORIES[0],
   condition: "Baik",
   description: "",
   status: "Available",
@@ -52,6 +45,15 @@ export default function AdminBooksPage() {
   const [form, setForm] = useState<BookForm>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
+
+  // Kategori = daftar bawaan + kategori yang sudah dipakai di katalog
+  const categoryOptions = useMemo(() => {
+    const set = new Set<string>(CATEGORIES);
+    books.forEach((b) => {
+      if (b.category) set.add(b.category);
+    });
+    return Array.from(set);
+  }, [books]);
 
   // Image upload
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -79,7 +81,13 @@ export default function AdminBooksPage() {
   }, [filter, search]);
 
   useEffect(() => {
-    load();
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) load();
+    });
+    return () => {
+      active = false;
+    };
   }, [load]);
 
   /* ── image helpers ──────────────────────────────────────── */
@@ -511,7 +519,7 @@ export default function AdminBooksPage() {
                       value={form.category}
                       onChange={(e) => setField("category", e.target.value)}
                     >
-                      {CATEGORY_OPTIONS.map((c) => <option key={c}>{c}</option>)}
+                      {categoryOptions.map((c) => <option key={c}>{c}</option>)}
                     </select>
                   </div>
 

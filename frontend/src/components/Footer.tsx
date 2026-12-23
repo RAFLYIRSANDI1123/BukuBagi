@@ -5,78 +5,62 @@ export default function Footer() {
   return (
     <footer className="footer-section">
       <div className="container">
-        <div className="row g-4">
-          <div className="col-lg-4">
-            <div className="d-flex align-items-center gap-2 mb-2">
-              <Image src="/logo.svg" alt="BukuBagi Logo" width={36} height={36} />
+        <div className="row g-4 justify-content-between align-items-start">
+          <div className="col-lg-5">
+            <div className="d-flex align-items-center gap-2 mb-3">
+              <Image
+                src="/logo-bukubagi.jpg"
+                alt="Logo BukuBagi"
+                width={40}
+                height={40}
+                style={{
+                  borderRadius: 8,
+                  border: "2px solid #fde047",
+                  objectFit: "cover",
+                }}
+              />
               <div className="footer-brand-text">
                 Buku<span>Bagi</span>.
               </div>
             </div>
-            <p className="footer-desc">
-              Platform donasi buku akademik yang menghubungkan mahasiswa
-              pemberi dan penerima manfaat di seluruh Indonesia.
+            <p className="footer-desc mb-3">
+              Platform donasi dan katalog buku akademik untuk mahasiswa Indonesia.
+              Setiap buku yang didonasikan diverifikasi admin sebelum tampil di katalog.
             </p>
-            <div className="mt-3">
-              <a href="#" className="social-btn" title="Instagram">
-                <i className="bi bi-instagram" />
+            <div className="d-flex flex-column gap-1">
+              <a href="mailto:hello@bukubagi.id" className="footer-link d-inline-flex align-items-center gap-2">
+                <i className="bi bi-envelope" aria-hidden="true" />
+                <span>hello@bukubagi.id</span>
               </a>
-              <a href="#" className="social-btn" title="Twitter/X">
-                <i className="bi bi-twitter-x" />
-              </a>
-              <a href="#" className="social-btn" title="LinkedIn">
-                <i className="bi bi-linkedin" />
-              </a>
-              <a href="#" className="social-btn" title="GitHub">
-                <i className="bi bi-github" />
-              </a>
+              <span className="footer-copy d-inline-flex align-items-center gap-2">
+                <i className="bi bi-geo-alt" aria-hidden="true" />
+                <span>Yogyakarta, Indonesia</span>
+              </span>
             </div>
           </div>
-          <div className="col-sm-4 col-lg-2 offset-lg-1">
-            <div className="footer-heading">Platform</div>
+
+          <div className="col-6 col-lg-3">
+            <div className="footer-heading">Navigasi</div>
             <Link href="/books" className="footer-link">Katalog Buku</Link>
-            <Link href="/donate" className="footer-link">Donasi Buku</Link>
-            <Link href="/register" className="footer-link">Daftar Akun</Link>
+            <Link href="/donate" className="footer-link">Donasikan Buku</Link>
+            <Link href="/#howItWorks" className="footer-link">Alur Donasi</Link>
+          </div>
+
+          <div className="col-6 col-lg-3">
+            <div className="footer-heading">Akun</div>
             <Link href="/login" className="footer-link">Masuk</Link>
-            <Link href="/admin/dashboard" className="footer-link">Admin Panel</Link>
-          </div>
-          <div className="col-sm-4 col-lg-2">
-            <div className="footer-heading">Kategori</div>
-            <Link href="/books?category=Informatika" className="footer-link">Informatika</Link>
-            <Link href="/books?category=Matematika" className="footer-link">Matematika</Link>
-            <Link href="/books?category=Data+Science" className="footer-link">Data Science</Link>
-            <Link href="/books?category=Ekonomi" className="footer-link">Ekonomi</Link>
-          </div>
-          <div className="col-sm-4 col-lg-3">
-            <div className="footer-heading">Kontak</div>
-            <div className="footer-link">
-              <i className="bi bi-envelope me-2" />hello@bukubagi.id
-            </div>
-            <div className="footer-link">
-              <i className="bi bi-geo-alt me-2" />Yogyakarta, Indonesia
-            </div>
-            <div className="footer-link">
-              <i className="bi bi-telephone me-2" />+62 812 3456 7890
-            </div>
+            <Link href="/register" className="footer-link">Daftar Akun</Link>
+            <Link href="/profile" className="footer-link">Profil Saya</Link>
           </div>
         </div>
+
         <hr className="footer-divider" />
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
           <div className="footer-copy">
-            © 2026 BukuBagi. Dibuat untuk mahasiswa Indonesia.
-          </div>
-          <div className="footer-copy">
-            <Link href="/login" style={{ color: "rgba(255,255,255,0.28)", textDecoration: "none" }}>
-              Kebijakan Privasi
-            </Link>
-            <span className="mx-2">·</span>
-            <Link href="/login" style={{ color: "rgba(255,255,255,0.28)", textDecoration: "none" }}>
-              Syarat & Ketentuan
-            </Link>
+            © 2026 BukuBagi. Platform donasi buku akademik mahasiswa.
           </div>
         </div>
       </div>
     </footer>
   );
 }
-

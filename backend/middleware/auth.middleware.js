@@ -14,7 +14,7 @@ const authMiddleware = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const { data, error } = await supabase
       .from("profiles")
-      .select("*")
+      .select("id, email, full_name, university, role, status, created_at")
       .eq("id", decoded.id)
       .single();
 
@@ -22,10 +22,11 @@ const authMiddleware = async (req, res, next) => {
       return sendError(res, "User not found", 401);
     }
 
-    // Remove sensitive data
-    const userSafe = { ...data };
-    delete userSafe.password_hash;
-    req.user = userSafe;
+    if (data.status === "inactive") {
+      return sendError(res, "Akun Anda telah dinonaktifkan", 403);
+    }
+
+    req.user = data;
     next();
   } catch (err) {
     return sendError(res, "Invalid token", 401);
