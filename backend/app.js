@@ -67,7 +67,7 @@ const limiter = rateLimit({
 });
 app.use(limiter);
 
-app.get("/health", (req, res) => res.json({ ok: true }));
+app.get("/health", (req, res) => res.json({ ok: true })); app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api/auth", authRoutes);
 app.use("/api/books", booksRoutes);
 app.use("/api/donations", donationsRoutes);
@@ -103,6 +103,7 @@ if (process.env.SERVE_LEGACY_CLIENT === "true") {
 
 app.use(errorMiddleware);
 
-app.listen(PORT, () => {
+if (require.main === module) { app.listen(PORT, () => {
   console.log(`BukuBagi API running on http://localhost:${PORT}`);
 });
+}module.exports = app;
